@@ -1,20 +1,3722 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مستكشف الأصناف والأسعار</title><style>
-:root{color-scheme:light;--bg:#f4f6fa;--panel:#fff;--ink:#18263a;--muted:#64748b;--line:#dce3ed;--accent:#17675e;--soft:#e8f5f1}body.dark{color-scheme:dark;--bg:#101722;--panel:#192433;--ink:#e6edf5;--muted:#a1afc2;--line:#344254;--accent:#7bd6ba;--soft:#243d3b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Tahoma,Arial,sans-serif}main{max-width:1400px;margin:auto;padding:28px}header,.bar,.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:28px;margin:10px 0}p{line-height:1.8;color:var(--muted);margin:8px 0}.brand{color:var(--accent);font-weight:bold;font-size:12px;letter-spacing:1px}button,input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}.primary{background:var(--accent);color:var(--panel);border:0;font-weight:bold}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:20px}.upload{border:2px dashed var(--line);text-align:center;padding:27px;border-radius:12px}.upload.over{border-color:var(--accent);background:var(--soft)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:10px;font-variant-numeric:tabular-nums}.search{flex:1;min-width:220px;padding:15px}.scroll{overflow:auto;margin-top:18px}table{border-collapse:collapse;width:100%;min-width:820px;text-align:right}th,td{padding:14px 12px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);background:var(--bg);white-space:nowrap}td.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}td.profit-positive{color:#16805b;font-weight:bold}td.profit-negative{color:#dc4545;font-weight:bold}body.dark td.profit-positive{color:#7bd6ba}body.dark td.profit-negative{color:#ff9292}td.tax{color:var(--accent);font-weight:bold;background:var(--soft)}td.code{font-family:monospace;direction:ltr;text-align:right;cursor:pointer}tbody tr:hover{background:var(--bg)}.pager{margin-top:18px}.note{font-size:12px;color:var(--muted)}#status{white-space:pre-wrap}footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}@media(max-width:600px){main{padding:14px}h1{font-size:22px}.panel{padding:12px}.stat{padding:12px}.stat strong{font-size:20px}.stats{gap:6px}.stat small{font-size:11px}}#scanDialog{width:min(480px,94vw);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px}#scanDialog::backdrop{background:#0009}.cameraFrame{position:relative;background:#111;border-radius:12px;overflow:hidden;margin:14px 0}.cameraFrame video{width:100%;display:block;min-height:180px;max-height:55vh;object-fit:contain}.scanGuide{position:absolute;inset:25% 10%;border:2px solid #7bd6ba;border-radius:10px;pointer-events:none}.scanGuide:after{content:'';position:absolute;top:50%;left:5%;right:5%;border-top:2px solid #7bd6ba}#scanStatus{font-size:13px}#scan{white-space:nowrap}@media(max-width:600px){#search{flex-basis:100%}#scan{flex:1}}</style></head><body><main><header><div><div class="brand">FAWZAN CENTER / PRICE EXPLORER</div><h1>مستكشف الأصناف والأسعار</h1><p>استعلام سريع عن التكلفة وسعر البيع شامل الضريبة</p></div><button id="theme">◐ الوضع الليلي</button></header><section class="panel"><div class="upload" id="drop"><strong>ارفع تقرير قائمة الأسعار</strong><p>اسحب ملف Excel هنا أو اختر الملف من جهازك</p><button class="primary" id="choose">اختيار ملف Excel</button><input hidden type="file" id="file" accept=".xlsx"><p id="status" role="status">لم يتم تحميل ملف بعد</p></div><p class="note">تتم قراءة الملف داخل متصفحك دون إرسال بيانات الأسعار إلى خادم خارجي.</p></section><section class="stats"><div class="stat"><small>إجمالي الأصناف</small><strong id="total">0</strong></div><div class="stat"><small>نتائج البحث (الوحدات)</small><strong id="matches">0</strong></div><div class="stat"><small>ضريبة القيمة المضافة</small><strong>15%</strong></div></section><section class="panel"><div class="bar"><input id="search" class="search" placeholder="ابحث بجزء من الرمز أو الباركود أو اسم الصنف..." autocomplete="off" disabled><button id="scan" class="primary" disabled>▣ مسح الباركود</button><button id="clear">مسح البحث</button><select id="size" aria-label="عدد النتائج في الصفحة"><option>25</option><option selected>50</option><option>100</option></select></div><div class="scroll"><table><thead><tr><th>رمز الصنف</th><th>اسم الصنف</th><th>الباركود / رمز الوحدة</th><th>الوحدة</th><th>متوسط التكلفة</th><th>سعر التجزئة قبل الضريبة</th><th>نسبة الربحية على التكلفة</th><th>سعر البيع شامل 15%</th></tr></thead><tbody id="rows"></tbody></table></div><div class="pager"><span id="range" class="note">ارفع الملف لعرض البيانات</span><div><button id="prev" disabled>السابق</button> <button id="next" disabled>التالي</button></div></div><p class="note">الأسعار بالريال السعودي • اضغط على الرمز لنسخه • لكل وحدة سعرها وتكلفتها من التقرير. نسبة الربحية = (سعر التجزئة قبل الضريبة − متوسط التكلفة) ÷ متوسط التكلفة × 100. تظهر شرطة عند غياب التكلفة أو كونها صفرًا أو سالبة.</p></section><footer>تطوير أيمن اليوسفي © 2026 · الإصدار 1.3</footer></main><dialog id="scanDialog"><div class="bar"><strong>مسح باركود المنتج</strong><button id="closeScan" aria-label="إغلاق الكاميرا">إغلاق ×</button></div><div class="cameraFrame"><video id="scanVideo" autoplay muted playsinline></video><div class="scanGuide"></div></div><div class="bar"><button id="retryScan">إعادة تشغيل الكاميرا</button><button id="photoScan">تصوير / اختيار صورة الباركود</button><input id="barcodePhoto" type="file" accept="image/*" capture="environment" hidden></div><p id="scanStatus" role="status">وجّه الكاميرا إلى الباركود</p><p class="note">تُغلق الكاميرا تلقائيًا بعد قراءة الرمز. يلزم السماح للمتصفح باستخدام الكاميرا.</p></dialog>
-<script>
-const $=id=>document.getElementById(id);let all=[],filtered=[],page=0;const norm=s=>String(s??'').toLowerCase().normalize('NFKC').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').trim();const val=s=>{if(s===null||s===undefined||String(s).trim()==='')return null;let n=Number(norm(s).replace(/[,٬]/g,'').replace('٫','.'));return Number.isFinite(n)?n:null};const money=n=>n===null?'—':n.toFixed(2);const profit=(c,p)=>c===null||p===null||c<=0?null:(p-c)/c*100;const tax=n=>n===null?null:Math.round((n*115+Number.EPSILON)*1)/100;
-// Native ZIP and XML reader, no third-party scripts needed.
-async function unzip(buf){let v=new DataView(buf),b=new Uint8Array(buf),end=-1;for(let i=b.length-22;i>=Math.max(0,b.length-65557);i--)if(v.getUint32(i,true)===0x06054b50){end=i;break}if(end<0)throw Error('الملف ليس بصيغة XLSX صالحة');let count=v.getUint16(end+10,true),p=v.getUint32(end+16,true),entries=new Map(),dec=new TextDecoder();for(let i=0;i<count;i++){if(v.getUint32(p,true)!==0x02014b50)throw Error('تعذر قراءة بنية الملف');let method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),el=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true),name=dec.decode(b.subarray(p+46,p+46+nl));entries.set(name,{method,size,off});p+=46+nl+el+cl}return async name=>{let e=entries.get(name);if(!e)return null;let start=e.off+30+v.getUint16(e.off+26,true)+v.getUint16(e.off+28,true),data=b.subarray(start,start+e.size);if(e.method===0)return dec.decode(data);if(e.method!==8)throw Error('نوع ضغط غير مدعوم');return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}}
-const xml=s=>new DOMParser().parseFromString(s,'application/xml');const tags=(n,t)=>Array.from(n.getElementsByTagNameNS('*',t));const txt=n=>n?.textContent??'';
-async function load(f){if(!f)return; $('status').textContent='جارٍ قراءة '+f.name+'…'; $('choose').disabled=true;$('search').disabled=true;$('scan').disabled=true;stopScan();try{let get=await unzip(await f.arrayBuffer()),wb=xml(await get('xl/workbook.xml')),rel=xml(await get('xl/_rels/workbook.xml.rels')),sheet=tags(wb,'sheet').find(s=>s.getAttribute('name')==='قائمة الاسعار')||tags(wb,'sheet')[0],rid=sheet.getAttribute('r:id')||sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'),target=tags(rel,'Relationship').find(x=>x.getAttribute('Id')===rid)?.getAttribute('Target');if(!target)throw Error('لم يتم العثور على ورقة الأسعار');let path=target.startsWith('/')?target.slice(1):'xl/'+target;let ss=await get('xl/sharedStrings.xml'),strings=ss?tags(xml(ss),'si').map(x=>tags(x,'t').map(txt).join('')):[];let raw=await get(path);if(!raw)throw Error('ورقة الأسعار غير موجودة');let doc=xml(raw),rr=tags(doc,'row'),headers=null,current=null,items=[],codes=new Set();for(let row of rr){let a={};for(let c of tags(row,'c')){let k=c.getAttribute('r').replace(/[0-9]/g,''),t=c.getAttribute('t'),v=txt(tags(c,'v')[0]);a[k]=t==='s'?strings[Number(v)]??'':t==='inlineStr'?tags(c,'t').map(txt).join(''):v}if(!headers){let entries=Object.entries(a);let find=s=>entries.find(([k,v])=>norm(v)===norm(s))?.[0];let code=find('رمز الصنف'),name=find('اسم الصنف'),unit=find('رمز الوحده'),un=find('اسم الوحدة'),cost=find('متوسط التكلفه'),price=find('سعر التجزئه');if(code&&name&&unit&&cost&&price)headers={code,name,unit,un,cost,price};continue}let h=headers,code=a[h.code],name=a[h.name];if(code&&name){current={code,name};codes.add(code)}let barcode=a[h.unit],cost=val(a[h.cost]),price=val(a[h.price]);if(current&&barcode&&(cost!==null||price!==null)){let x={...current,barcode,unit:a[h.un]||'',cost,price};x.key=norm([x.code,x.name,x.barcode,x.unit].join(' '));items.push(x)}}if(!headers||!items.length)throw Error('لم يتم التعرف على أعمدة أو بيانات تقرير قائمة الأسعار');all=items;exactScan=false;$('total').textContent=codes.size.toLocaleString('en-US');$('search').value='';$('search').disabled=false;$('scan').disabled=false;$('status').textContent='تم تحميل '+f.name+' بنجاح — '+items.length.toLocaleString('en-US')+' سجل وحدة';apply()}catch(e){$('status').textContent='تعذر تحميل الملف: '+e.message; $('search').disabled=!all.length}finally{$('choose').disabled=false;$('scan').disabled=!all.length}}
-function apply(){let terms=norm($('search').value).split(/\s+/).filter(Boolean);filtered=exactScan?all.filter(x=>norm(x.barcode)===norm($('search').value)||norm(x.code)===norm($('search').value)):all.filter(x=>terms.every(t=>x.key.includes(t)));page=0;render()}function render(){let n=Number($('size').value),start=page*n,end=Math.min(start+n,filtered.length);$('matches').textContent=filtered.length.toLocaleString('en-US');$('rows').replaceChildren();for(let x of filtered.slice(start,end)){let tr=document.createElement('tr');[x.code,x.name,x.barcode,x.unit,money(x.cost),money(x.price),profit(x.cost,x.price)===null?'—':profit(x.cost,x.price).toFixed(2)+'%',money(tax(x.price))].forEach((v,i)=>{let td=document.createElement('td');td.textContent=v;td.className=i===0||i===2?'code':i>=4?'num'+(i===7?' tax':i===6?(profit(x.cost,x.price)>0?' profit-positive':profit(x.cost,x.price)<0?' profit-negative':''):''):'';if(i===0||i===2){td.title='اضغط للنسخ';td.onclick=async()=>{try{await navigator.clipboard.writeText(v);td.title='تم النسخ'}catch{let a=document.createElement('textarea');a.value=v;document.body.append(a);a.select();document.execCommand('copy');a.remove()}}}tr.append(td)});$('rows').append(tr)}if(!filtered.length){let tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent=all.length?'لا توجد نتائج مطابقة':'لم يتم تحميل البيانات';tr.append(td);$('rows').append(tr)}$('range').textContent=filtered.length?`${start+1} – ${end} من ${filtered.length.toLocaleString('en-US')}`: '0 نتائج';$('prev').disabled=page===0;$('next').disabled=end>=filtered.length}
-$('choose').onclick=()=>$('file').click();$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');if(!$('choose').disabled)load(e.dataTransfer.files[0])};$('search').oninput=()=>{exactScan=false;apply()};$('clear').onclick=()=>{exactScan=false;$('search').value='';apply();$('search').focus()};$('size').onchange=()=>{page=0;render()};$('prev').onclick=()=>{if(page>0)page--;render()};$('next').onclick=()=>{page++;render()};$('theme').onclick=()=>{document.body.classList.toggle('dark');$('theme').textContent=document.body.classList.contains('dark')?'☀ الوضع النهاري':'◐ الوضع الليلي'};render();
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>باحث قائمة الأسعار | v2.0</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-elevated: #ffffff;
+      --border: #dfe5ee;
+      --border-strong: #c6d0df;
+      --text: #162032;
+      --text-muted: #526277;
+      --text-light: #7a899e;
+      --primary: #286090;
+      --primary-dark: #1d4a70;
+      --primary-soft: #eef4fa;
+      --primary-border: #cfe0f2;
+      --vat-bg: #ecfdf5;
+      --vat-cell-bg: #f6fef9;
+      --vat-border: #a7f3d0;
+      --vat-text: #065f46;
+      --cost-text: #475569;
+      --profit-good-bg: #eff6ff;
+      --profit-good-border: #bfdbfe;
+      --profit-good-text: #1d4ed8;
+      --profit-low-bg: #fffbeb;
+      --profit-low-border: #fde68a;
+      --profit-low-text: #b45309;
+      --profit-neg-bg: #fef2f2;
+      --profit-neg-border: #fecaca;
+      --profit-neg-text: #b91c1c;
+      --profit-na-bg: #f1f5f9;
+      --profit-na-border: #e2e8f0;
+      --profit-na-text: #64748b;
+      --mark-bg: #fef08a;
+      --mark-text: #713f12;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --toast-bg: #162032;
+      --toast-text: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
 
-let scanSession=0, cameraStream=null, scanControls=null, exactScan=false, zxingPromise=null;
-function stopScan(){scanSession++;if(scanControls){try{scanControls.stop()}catch{}scanControls=null}if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}const v=$('scanVideo');if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}if($('scanDialog').open)$('scanDialog').close()}
-function scanned(code,session){if(session!==scanSession||!code)return;stopScan();$('search').value=String(code);exactScan=true;apply();if(!filtered.length){exactScan=false;apply();} $('search').scrollIntoView({block:'nearest'});}
-function getZXing(){if(window.ZXingBrowser)return Promise.resolve(window.ZXingBrowser);if(!zxingPromise)zxingPromise=(async()=>{for(const url of ['https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js','https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js']){try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=url;const timer=setTimeout(()=>{script.remove();reject(Error('timeout'))},10000);script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);script.remove();reject(Error('network'))};document.head.append(script)});if(window.ZXingBrowser)return window.ZXingBrowser}catch{}}throw Error('تعذر تحميل مكتبة المسح؛ تحقق من اتصال الإنترنت')})().catch(e=>{zxingPromise=null;throw e});return zxingPromise}
-async function nativeDetector(){try{if(!window.BarcodeDetector)return null;const formats=await BarcodeDetector.getSupportedFormats();return formats.length?new BarcodeDetector({formats}):null}catch{return null}}
-async function startScan(){if(!all.length)return;stopScan();const session=scanSession,status=$('scanStatus'),video=$('scanVideo');$('scanDialog').showModal();status.textContent='جارٍ تجهيز الكاميرا…';try{if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error('المسح المباشر يحتاج رابط HTTPS أو localhost. يمكنك تجربة تصوير الباركود أدناه.');let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}})}catch(e){if(e.name!=='OverconstrainedError'&&e.name!=='NotFoundError')throw e;stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}if(session!==scanSession){stream.getTracks().forEach(t=>t.stop());return}cameraStream=stream;video.srcObject=stream;video.muted=true;video.setAttribute('playsinline','');await video.play();if(session!==scanSession)return;status.textContent='وجّه الباركود نحو الإطار وثبّت الجوال';let detector=await nativeDetector(),reader=null;getZXing().then(lib=>{if(session===scanSession)reader=new lib.BrowserMultiFormatReader()}).catch(e=>{if(session===scanSession&&!detector)status.textContent=e.message});const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});let count=0;const loop=async()=>{if(session!==scanSession)return;if(video.readyState>=2&&video.videoWidth){canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0);if(detector){try{let r=await detector.detect(canvas);if(r.length){scanned(r[0].rawValue,session);return}}catch{}}if(reader){try{let r=reader.decodeFromCanvas(canvas);if(r){scanned(r.getText(),session);return}}catch{}}if(++count===30&& (reader||detector))status.textContent='قرّب الباركود ببطء وتجنب انعكاس الضوء، أو جرّب تصويره'}if(session===scanSession)setTimeout(loop,180)};loop()}catch(e){if(session!==scanSession)return;if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}video.srcObject=null;status.textContent=e.name==='NotAllowedError'?'إذن الكاميرا مرفوض. اسمح بالكاميرا من إعدادات الموقع أو استخدم التصوير.':e.name==='NotFoundError'?'لم يتم العثور على كاميرا.':e.name==='NotReadableError'?'الكاميرا مشغولة بتطبيق آخر. أغلقه وأعد المحاولة.':e.message||'تعذر تشغيل الكاميرا'}}
-$('retryScan').onclick=startScan;$('photoScan').onclick=()=>$('barcodePhoto').click();$('barcodePhoto').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;stopScan();const session=scanSession;$('scanDialog').showModal();const status=$('scanStatus');status.textContent='جارٍ قراءة الصورة…';const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const detector=await nativeDetector();if(detector){try{const results=await detector.detect(img);if(results.length){scanned(results[0].rawValue,session);return}}catch{}}const lib=await getZXing();const result=await new lib.BrowserMultiFormatReader().decodeFromImageElement(img);scanned(result.getText(),session)}catch(e){if(session===scanSession)status.textContent='تعذر قراءة الصورة. صوّر الباركود بوضوح أو تحقق من الإنترنت. '+(e.message||'')}finally{URL.revokeObjectURL(url)}};
-$('scan').onclick=startScan;$('closeScan').onclick=stopScan;$('scanDialog').addEventListener('cancel',e=>{e.preventDefault();stopScan()});window.addEventListener('pagehide',stopScan);
-</script></body></html>
+    [data-theme="dark"] {
+      --bg: #0b111e;
+      --surface: #131c2e;
+      --surface-subtle: #1a253b;
+      --surface-elevated: #172236;
+      --border: #25344f;
+      --border-strong: #344769;
+      --text: #eef3fb;
+      --text-muted: #9fb0c9;
+      --text-light: #7184a1;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --primary-border: rgba(96, 165, 250, 0.35);
+      --vat-bg: rgba(16, 185, 129, 0.14);
+      --vat-cell-bg: rgba(16, 185, 129, 0.05);
+      --vat-border: rgba(52, 211, 153, 0.35);
+      --vat-text: #6ee7b7;
+      --cost-text: #cbd5e1;
+      --profit-good-bg: rgba(59, 130, 246, 0.15);
+      --profit-good-border: rgba(96, 165, 250, 0.35);
+      --profit-good-text: #93c5fd;
+      --profit-low-bg: rgba(245, 158, 11, 0.15);
+      --profit-low-border: rgba(251, 191, 36, 0.35);
+      --profit-low-text: #fcd34d;
+      --profit-neg-bg: rgba(239, 68, 68, 0.16);
+      --profit-neg-border: rgba(248, 113, 113, 0.35);
+      --profit-neg-text: #fca5a5;
+      --profit-na-bg: #1e293b;
+      --profit-na-border: #334155;
+      --profit-na-text: #94a3b8;
+      --mark-bg: #854d0e;
+      --mark-text: #fef08a;
+      --danger: #fca5a5;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --toast-bg: #e2e8f0;
+      --toast-text: #0f172a;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "SF Arabic", "Geeza Pro", "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 340px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      direction: ltr;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      max-width: 100%;
+    }
+
+    .meta-pill strong {
+      color: var(--text);
+      font-weight: 600;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .meta-pill-file strong {
+      direction: ltr;
+      display: inline-block;
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: bottom;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--primary);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-scan {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+      min-height: 46px;
+      padding: 0 16px;
+      white-space: nowrap;
+    }
+
+    .btn-scan:hover:not(:disabled) {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-ghost-danger {
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
+      padding: 8px 10px;
+    }
+
+    .btn-ghost-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: var(--profit-neg-border);
+    }
+
+    /* Dropzone */
+    .dropzone-card {
+      background: var(--surface);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 46px 24px;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dropzone-card:hover,
+    .dropzone-card.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .dropzone-card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .dropzone-card p {
+      margin: 0 auto 18px;
+      max-width: 520px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .dropzone-note {
+      margin-top: 14px !important;
+      margin-bottom: 0 !important;
+      font-size: 12.5px !important;
+      color: var(--text-light) !important;
+    }
+
+    /* Global drag overlay */
+    .drag-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 30, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .drag-overlay.visible {
+      display: flex;
+    }
+
+    .drag-overlay-box {
+      background: var(--surface);
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      padding: 40px 48px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .drag-overlay-box h3 {
+      margin: 10px 0 4px;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .drag-overlay-box p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Status banner */
+    .status-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    .status-banner.error {
+      background: var(--danger-soft);
+      border-color: var(--profit-neg-border);
+      color: var(--danger);
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Workspace */
+    .workspace {
+      display: none;
+      flex: 1;
+    }
+
+    .workspace.visible {
+      display: block;
+    }
+
+    /* Sticky Search Bar */
+    .search-panel {
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1 1 300px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 13px;
+      color: var(--text-light);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      padding: 8px 40px 8px 40px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface-subtle);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    .search-clear {
+      position: absolute;
+      left: 7px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .search-clear:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .scope-tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+      align-items: center;
+    }
+
+    .scope-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      min-height: 38px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .scope-tab.active {
+      background: var(--surface-elevated);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .results-count strong {
+      color: var(--text);
+    }
+
+    .vat-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--vat-bg);
+      color: var(--vat-text);
+      border: 1px solid var(--vat-border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .kbd-hint {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--text-muted);
+    }
+
+    /* Table Card */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+
+    thead th {
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 12px 11px;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--primary-dark);
+      user-select: none;
+    }
+
+    thead th.sortable {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    thead th.sortable:hover {
+      background: var(--primary-dark);
+    }
+
+    .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sort-ind {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    thead th.num {
+      text-align: left;
+      direction: rtl;
+    }
+
+    tbody td.num {
+      text-align: left;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-subtle);
+    }
+
+    tbody td {
+      padding: 11px 11px;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    .row-idx {
+      color: var(--text-light);
+      font-size: 12.5px;
+      width: 44px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .mono-code:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .barcode-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .barcode-extra-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .unit-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .item-name {
+      font-weight: 600;
+      color: var(--text);
+      min-width: 210px;
+    }
+
+    .price-cost {
+      color: var(--cost-text);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .profit-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .profit-badge {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .profit-good {
+      background: var(--profit-good-bg);
+      color: var(--profit-good-text);
+      border: 1px solid var(--profit-good-border);
+    }
+
+    .profit-low {
+      background: var(--profit-low-bg);
+      color: var(--profit-low-text);
+      border: 1px solid var(--profit-low-border);
+    }
+
+    .profit-neg {
+      background: var(--profit-neg-bg);
+      color: var(--profit-neg-text);
+      border: 1px solid var(--profit-neg-border);
+    }
+
+    .profit-na {
+      background: var(--profit-na-bg);
+      color: var(--profit-na-text);
+      border: 1px solid var(--profit-na-border);
+      font-size: 12px;
+      direction: rtl;
+    }
+
+    .profit-sub {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+      direction: rtl;
+    }
+
+    .price-ex {
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .price-vat-cell {
+      background: var(--vat-cell-bg);
+    }
+
+    .price-vat {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .price-vat-main {
+      color: var(--vat-text);
+      font-weight: 800;
+      font-size: 15.5px;
+      background: var(--vat-bg);
+      border: 1px solid var(--vat-border);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .price-vat-sub {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+      direction: rtl;
+    }
+
+    .currency {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-right: 3px;
+    }
+
+    mark {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 52px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .empty-state h3 {
+      margin: 10px 0 4px;
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* Pagination */
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .pagination-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-select {
+      font-family: inherit;
+      font-size: 13px;
+      min-height: 38px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Mobile Cards */
+    .mobile-cards {
+      display: none;
+    }
+
+    .m-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .m-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .m-card-title {
+      font-weight: 700;
+      font-size: 15.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .m-card-num {
+      font-size: 11.5px;
+      color: var(--text-light);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .m-card-codes {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+
+    .m-code-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .m-code-lbl {
+      font-size: 11.5px;
+      color: var(--text-light);
+      min-width: 52px;
+    }
+
+    .m-card-label {
+      font-size: 11.5px;
+      color: var(--text-light);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .m-prices {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .m-price-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .m-price-box.vat {
+      background: var(--vat-bg);
+      border-color: var(--vat-border);
+    }
+
+    .m-price-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 15px;
+      direction: ltr;
+    }
+
+    .m-price-sub {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .m-price-box.vat .m-price-val {
+      color: var(--vat-text);
+      font-size: 16.5px;
+      font-weight: 800;
+    }
+
+    /* Camera Barcode Scanner Modal */
+    .scanner-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      background: rgba(9, 14, 24, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .scanner-modal.visible {
+      display: flex;
+    }
+
+    .scanner-sheet {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scanner-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scanner-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .scanner-viewport {
+      position: relative;
+      background: #05080f;
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scanner-viewport video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scanner-reticle {
+      position: absolute;
+      inset: 18% 10%;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.36);
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .scanner-beam {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      height: 2px;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+      animation: scanBeam 2s ease-in-out infinite;
+    }
+
+    @keyframes scanBeam {
+      0%, 100% { top: 12%; }
+      50% { top: 86%; }
+    }
+
+    .scanner-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scanner-status {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      text-align: center;
+    }
+
+    .scanner-status.error {
+      background: var(--danger-soft);
+      border-color: var(--profit-neg-border);
+      color: var(--danger);
+    }
+
+    .scanner-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .scanner-controls .btn,
+    .scanner-controls select {
+      flex: 1 1 150px;
+    }
+
+    .scanner-select {
+      font-family: inherit;
+      font-size: 13px;
+      min-height: 40px;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: auto;
+      padding-top: 22px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 14px;
+    }
+
+    .footer-sep {
+      opacity: 0.45;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1200;
+      box-shadow: var(--shadow-md);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .table-wrap {
+        display: none;
+      }
+      .mobile-cards {
+        display: block;
+      }
+      .table-card {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+      }
+      .pagination-bar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+      .kbd-hint {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 10px 10px calc(24px + env(safe-area-inset-bottom));
+      }
+      .topbar {
+        padding: 12px;
+        gap: 10px;
+      }
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+      }
+      .brand-text h1 {
+        font-size: 16.5px;
+      }
+      .topbar-actions {
+        width: 100%;
+      }
+      .topbar-actions .btn {
+        flex: 1 1 auto;
+        font-size: 13px;
+        padding: 8px 10px;
+      }
+      .search-panel {
+        top: 4px;
+        padding: 10px;
+      }
+      .search-row {
+        gap: 8px;
+      }
+      .search-input-wrap {
+        flex: 1 1 200px;
+      }
+      .btn-scan {
+        padding: 0 12px;
+        font-size: 13px;
+      }
+      .scope-tabs {
+        width: 100%;
+      }
+      .scope-tab {
+        flex: 1;
+        text-align: center;
+        padding: 7px 6px;
+        font-size: 12.5px;
+      }
+      .pagination-bar {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      .pagination-controls {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <input id="fileInput" type="file" accept=".xlsx,.csv,.tsv" hidden>
+  <input id="photoCaptureInput" type="file" accept="image/*" capture="environment" hidden>
+
+  <div id="dragOverlay" class="drag-overlay" aria-hidden="true">
+    <div class="drag-overlay-box">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary)">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+      <h3>أفلت ملف الإكسل هنا</h3>
+      <p>سيتم تحديث قائمة الأسعار فوراً</p>
+    </div>
+  </div>
+
+  <!-- Camera Barcode Scanner Modal -->
+  <div id="scannerModal" class="scanner-modal" role="dialog" aria-modal="true" aria-labelledby="scannerTitle">
+    <div class="scanner-sheet">
+      <div class="scanner-header">
+        <h3 id="scannerTitle">مسح الباركود بالكاميرا</h3>
+        <button id="closeScannerBtn" type="button" class="btn" style="min-height:34px; padding:4px 12px;">إغلاق</button>
+      </div>
+      <div class="scanner-viewport">
+        <video id="scannerVideo" autoplay playsinline muted></video>
+        <div class="scanner-reticle">
+          <div class="scanner-beam"></div>
+        </div>
+      </div>
+      <div class="scanner-body">
+        <div id="scannerStatus" class="scanner-status">جاري تشغيل الكاميرا...</div>
+        <div class="scanner-controls">
+          <select id="cameraSelect" class="scanner-select" hidden aria-label="اختيار الكاميرا"></select>
+          <button id="torchBtn" type="button" class="btn" hidden>تشغيل الفلاش</button>
+          <button id="capturePhotoBtn" type="button" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            التقاط صورة للباركود
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>باحث قائمة الأسعار</h1>
+            <span class="version-badge" dir="ltr">v2.0</span>
+          </div>
+          <div id="metaLine" class="meta-line">
+            <span class="meta-pill">ارفع ملف قائمة الأسعار بصيغة Excel للبدء</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="themeToggleBtn" type="button" class="btn" aria-label="تبديل الوضع الليلي">
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="themeToggleLabel">الوضع الليلي</span>
+        </button>
+
+        <button id="uploadBtn" type="button" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          رفع ملف إكسل
+        </button>
+
+        <button id="exportBtn" type="button" class="btn" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          تصدير CSV
+        </button>
+
+        <button id="clearCacheBtn" type="button" class="btn btn-ghost-danger" hidden>
+          مسح المحفوظ
+        </button>
+      </div>
+    </header>
+
+    <div id="statusBanner" class="status-banner" role="status">
+      <div id="statusSpinner" class="spinner"></div>
+      <div id="statusText">جاري قراءة الملف...</div>
+    </div>
+
+    <section id="dropzone" class="dropzone-card" tabindex="0" role="button" aria-label="اختر أو اسحب ملف الإكسل">
+      <div class="dropzone-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="12" y1="18" x2="12" y2="12"></line>
+          <line x1="9" y1="15" x2="12" y2="12"></line>
+          <line x1="15" y1="15" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <h2>اسحب ملف قائمة الأسعار (.xlsx) وأفلته هنا</h2>
+      <p>أو اضغط لاختيار الملف من جهازك. يدعم البحث الجزئي برمز الصنف أو الباركود أو اسم الصنف، ويحسب نسبة الربحية والسعر شامل الضريبة <bdi dir="ltr">15%</bdi> تلقائياً.</p>
+      <button type="button" class="btn btn-primary">اختيار ملف من الجهاز</button>
+      <p class="dropzone-note">تتم قراءة البيانات محلياً داخل المتصفح دون رفع الملف إلى أي خادم خارجي.</p>
+    </section>
+
+    <main id="workspace" class="workspace">
+      <div class="search-panel">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input
+              id="searchInput"
+              class="search-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="ابحث بجزء من الباركود أو رمز الصنف أو اسم الصنف..."
+            >
+            <button id="clearSearchBtn" type="button" class="search-clear" title="مسح البحث (Esc)" aria-label="مسح البحث">&times;</button>
+          </div>
+
+          <button id="cameraScanBtn" type="button" class="btn btn-scan" title="مسح الباركود بالكاميرا">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+              <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <path d="M8 8v2"></path>
+              <path d="M12 8v8"></path>
+              <path d="M16 8v2"></path>
+            </svg>
+            <span>الكاميرا</span>
+          </button>
+
+          <div class="scope-tabs" role="group" aria-label="نطاق البحث">
+            <button type="button" class="scope-tab active" data-scope="all">الكل</button>
+            <button type="button" class="scope-tab" data-scope="code">الرمز والباركود</button>
+            <button type="button" class="scope-tab" data-scope="name">اسم الصنف</button>
+          </div>
+        </div>
+
+        <div class="search-footer">
+          <div id="resultsCount" class="results-count"></div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="kbd-hint">اختصار البحث <kbd>/</kbd> والمسح <kbd>Esc</kbd> (اضغط على أي رمز لنسخه)</span>
+            <span class="vat-note">الضريبة المضافة: <bdi dir="ltr">15%</bdi></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th class="sortable" data-sort="code"><span class="th-inner">رمز الصنف <span class="sort-ind" id="sort-code"></span></span></th>
+                <th>الباركود (رمز الوحدة)</th>
+                <th class="sortable" data-sort="name"><span class="th-inner">اسم الصنف <span class="sort-ind" id="sort-name"></span></span></th>
+                <th class="num sortable" data-sort="cost"><span class="th-inner">متوسط التكلفة <span class="sort-ind" id="sort-cost"></span></span></th>
+                <th class="num sortable" data-sort="profitPct"><span class="th-inner">نسبة الربحية <span class="sort-ind" id="sort-profitPct"></span></span></th>
+                <th class="num sortable" data-sort="price"><span class="th-inner">سعر التجزئة (بدون ضريبة) <span class="sort-ind" id="sort-price"></span></span></th>
+                <th class="num sortable" data-sort="priceVat"><span class="th-inner">السعر شامل الضريبة <bdi dir="ltr">15%</bdi> <span class="sort-ind" id="sort-priceVat"></span></span></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="mobileCards" class="mobile-cards"></div>
+
+        <div id="emptyState" class="empty-state">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-light)">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+          <h3>لا توجد نتائج مطابقة</h3>
+          <p>جرب كتابة جزء أقصر من الباركود أو الرمز أو كلمة من اسم الصنف.</p>
+        </div>
+
+        <div id="paginationBar" class="pagination-bar">
+          <div id="pageInfo"></div>
+          <div class="pagination-controls">
+            <label for="pageSizeSelect">لكل صفحة:</label>
+            <select id="pageSizeSelect" class="page-select">
+              <option value="50">50</option>
+              <option value="100" selected>100</option>
+              <option value="250">250</option>
+            </select>
+            <button id="firstPageBtn" type="button" class="btn">الأولى</button>
+            <button id="prevPageBtn" type="button" class="btn">السابق</button>
+            <button id="nextPageBtn" type="button" class="btn">التالي</button>
+            <button id="lastPageBtn" type="button" class="btn">الأخيرة</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <span>تطوير: <strong>أيمن اليوسفي</strong></span>
+      <span class="footer-sep">|</span>
+      <span>جميع الحقوق محفوظة &copy; 2026</span>
+      <span class="footer-sep">|</span>
+      <span>الإصدار <bdi dir="ltr">2.0</bdi></span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const APP_VERSION = "2.0";
+      const DB_NAME = "AlfouzanPriceLookupDB";
+      const DB_STORE = "catalogs";
+      const DB_KEY = "latest";
+      const THEME_KEY = "alfouzan_theme_v2";
+
+      const state = {
+        records: [],
+        filteredIndices: [],
+        meta: null,
+        query: "",
+        scope: "all",
+        sortBy: "relevance",
+        sortDir: "asc",
+        page: 1,
+        pageSize: 100
+      };
+
+      const els = {
+        fileInput: document.getElementById("fileInput"),
+        photoCaptureInput: document.getElementById("photoCaptureInput"),
+        uploadBtn: document.getElementById("uploadBtn"),
+        exportBtn: document.getElementById("exportBtn"),
+        clearCacheBtn: document.getElementById("clearCacheBtn"),
+        themeToggleBtn: document.getElementById("themeToggleBtn"),
+        themeIconSun: document.getElementById("themeIconSun"),
+        themeIconMoon: document.getElementById("themeIconMoon"),
+        themeToggleLabel: document.getElementById("themeToggleLabel"),
+        dropzone: document.getElementById("dropzone"),
+        dragOverlay: document.getElementById("dragOverlay"),
+        statusBanner: document.getElementById("statusBanner"),
+        statusSpinner: document.getElementById("statusSpinner"),
+        statusText: document.getElementById("statusText"),
+        metaLine: document.getElementById("metaLine"),
+        workspace: document.getElementById("workspace"),
+        searchInput: document.getElementById("searchInput"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        cameraScanBtn: document.getElementById("cameraScanBtn"),
+        scannerModal: document.getElementById("scannerModal"),
+        scannerVideo: document.getElementById("scannerVideo"),
+        scannerStatus: document.getElementById("scannerStatus"),
+        closeScannerBtn: document.getElementById("closeScannerBtn"),
+        cameraSelect: document.getElementById("cameraSelect"),
+        torchBtn: document.getElementById("torchBtn"),
+        capturePhotoBtn: document.getElementById("capturePhotoBtn"),
+        resultsCount: document.getElementById("resultsCount"),
+        tableBody: document.getElementById("tableBody"),
+        mobileCards: document.getElementById("mobileCards"),
+        emptyState: document.getElementById("emptyState"),
+        paginationBar: document.getElementById("paginationBar"),
+        pageInfo: document.getElementById("pageInfo"),
+        pageSizeSelect: document.getElementById("pageSizeSelect"),
+        firstPageBtn: document.getElementById("firstPageBtn"),
+        prevPageBtn: document.getElementById("prevPageBtn"),
+        nextPageBtn: document.getElementById("nextPageBtn"),
+        lastPageBtn: document.getElementById("lastPageBtn"),
+        toast: document.getElementById("toast")
+      };
+
+      // ---------------------------------------------------------
+      // Theme Management (Light / Dark Mode)
+      // ---------------------------------------------------------
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        if (isDark) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+        els.themeIconSun.hidden = !isDark;
+        els.themeIconMoon.hidden = isDark;
+        els.themeToggleLabel.textContent = isDark ? "الوضع النهاري" : "الوضع الليلي";
+      }
+
+      function initTheme() {
+        let saved = "";
+        try {
+          saved = localStorage.getItem(THEME_KEY) || "";
+        } catch (_) {}
+        if (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          saved = "dark";
+        }
+        applyTheme(saved === "dark" ? "dark" : "light");
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const next = isDark ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (_) {}
+      }
+
+      // ---------------------------------------------------------
+      // Formatting, Normalization & Pricing Math
+      // ---------------------------------------------------------
+      function escapeHtml(str) {
+        if (!str) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizeDigits(str) {
+        return str.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (d) {
+          const c = d.charCodeAt(0);
+          return String(c >= 0x06F0 ? c - 0x06F0 : c - 0x0660);
+        });
+      }
+
+      function normalizeText(str) {
+        if (!str) return "";
+        return normalizeDigits(String(str))
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+          .replace(/[أإآٱ]/g, "ا")
+          .replace(/ة/g, "ه")
+          .replace(/ى/g, "ي")
+          .toLowerCase()
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function normalizeCode(str) {
+        if (!str) return "";
+        return normalizeDigits(String(str)).toLowerCase().trim();
+      }
+
+      function parseNum(val) {
+        if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+        if (val === null || val === undefined) return 0;
+        const cleaned = normalizeDigits(String(val))
+          .replace(/[,\s٬]/g, "")
+          .trim();
+        if (!cleaned) return 0;
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function calcPriceWithVat(price) {
+        if (!Number.isFinite(price) || price === 0) return 0;
+        const cents = Math.round(price * 100);
+        const scaled = cents * 115;
+        const q = Math.floor(scaled / 100);
+        const rem = scaled % 100;
+        const roundedCents = (rem > 50 || (rem === 50 && (q % 2 === 1))) ? q + 1 : q;
+        return roundedCents / 100;
+      }
+
+      // Markup % = ((retailPrice - avgCost) / avgCost) * 100
+      // Matches pricing flow: avgCost + profit% = retail ex-VAT, then +15% VAT = retail incl. VAT
+      function calcProfitMetrics(cost, price) {
+        if (price <= 0) {
+          return { profitAmount: null, profitPct: null, placeholderCost: false };
+        }
+        if (cost <= 0 || (cost <= 0.01 && price >= 1)) {
+          return { profitAmount: null, profitPct: null, placeholderCost: cost > 0 && cost <= 0.01 };
+        }
+        const profitAmount = price - cost;
+        const profitPct = (profitAmount / cost) * 100;
+        return { profitAmount: profitAmount, profitPct: profitPct, placeholderCost: false };
+      }
+
+      function fmtMoney(num) {
+        return Number(num || 0).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function fmtPct(pct) {
+        const sign = pct > 0 ? "+" : "";
+        return sign + Number(pct).toLocaleString("en-US", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2
+        }) + "%";
+      }
+
+      function fmtInt(num) {
+        return Number(num || 0).toLocaleString("en-US");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove("visible");
+        }, 2000);
+      }
+
+      function showStatus(text, isError) {
+        els.statusText.textContent = text;
+        els.statusBanner.classList.add("visible");
+        if (isError) {
+          els.statusBanner.classList.add("error");
+          els.statusSpinner.style.display = "none";
+        } else {
+          els.statusBanner.classList.remove("error");
+          els.statusSpinner.style.display = "block";
+        }
+      }
+
+      function hideStatus() {
+        els.statusBanner.classList.remove("visible", "error");
+      }
+
+      // ---------------------------------------------------------
+      // Zero-dependency XLSX / ZIP / XML parser
+      // ---------------------------------------------------------
+      function readU16(b, o) {
+        return b[o] | (b[o + 1] << 8);
+      }
+
+      function readU32(b, o) {
+        return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+      }
+
+      async function inflateRaw(u8) {
+        if (typeof DecompressionStream === "undefined") {
+          throw new Error("المتصفح الحالي لا يدعم فك ضغط ملفات XLSX مباشرة. يرجى تحديث المتصفح أو حفظ الملف بصيغة CSV.");
+        }
+        const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        const ab = await new Response(stream).arrayBuffer();
+        return new Uint8Array(ab);
+      }
+
+      async function unzipEntries(u8) {
+        let eocd = -1;
+        const minOff = Math.max(0, u8.length - 65557);
+        for (let i = u8.length - 22; i >= minOff; i--) {
+          if (u8[i] === 0x50 && u8[i + 1] === 0x4b && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) {
+            eocd = i;
+            break;
+          }
+        }
+        if (eocd < 0) {
+          throw new Error("تعذر قراءة الملف كملف Excel (.xlsx) صالح.");
+        }
+
+        const cdCount = readU16(u8, eocd + 10);
+        const cdOffset = readU32(u8, eocd + 16);
+        const dec = new TextDecoder("utf-8");
+        const entries = {};
+        const lowerMap = {};
+        let off = cdOffset;
+
+        for (let i = 0; i < cdCount; i++) {
+          if (off + 46 > u8.length || readU32(u8, off) !== 0x02014b50) break;
+          const method = readU16(u8, off + 10);
+          const compSize = readU32(u8, off + 20);
+          const nameLen = readU16(u8, off + 28);
+          const extraLen = readU16(u8, off + 30);
+          const commentLen = readU16(u8, off + 32);
+          const localOff = readU32(u8, off + 42);
+          const name = dec.decode(u8.subarray(off + 46, off + 46 + nameLen));
+          const info = { method: method, compSize: compSize, localOff: localOff, name: name };
+          entries[name] = info;
+          lowerMap[name.toLowerCase()] = info;
+          off += 46 + nameLen + extraLen + commentLen;
+        }
+
+        async function readText(name) {
+          const clean = name.replace(/^\/+/, "");
+          const e = entries[clean] || lowerMap[clean.toLowerCase()];
+          if (!e) return null;
+          const lo = e.localOff;
+          const lNameLen = readU16(u8, lo + 26);
+          const lExtraLen = readU16(u8, lo + 28);
+          const dataStart = lo + 30 + lNameLen + lExtraLen;
+          const slice = u8.subarray(dataStart, dataStart + e.compSize);
+          if (e.method === 0) return dec.decode(slice);
+          if (e.method === 8) return dec.decode(await inflateRaw(slice));
+          throw new Error("طريقة ضغط غير مدعومة داخل ملف الإكسل.");
+        }
+
+        return { entries: entries, lowerMap: lowerMap, readText: readText };
+      }
+
+      function decodeXml(s) {
+        if (s.indexOf("&") === -1) return s;
+        return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g, function (_, m) {
+          if (m === "amp") return "&";
+          if (m === "lt") return "<";
+          if (m === "gt") return ">";
+          if (m === "quot") return "\"";
+          if (m === "apos") return "'";
+          if (m[1] === "x" || m[1] === "X") return String.fromCodePoint(parseInt(m.slice(2), 16));
+          return String.fromCodePoint(parseInt(m.slice(1), 10));
+        });
+      }
+
+      function extractInnerTextTags(xmlChunk) {
+        let out = "";
+        let pos = 0;
+        const len = xmlChunk.length;
+        while (pos < len) {
+          const lt = xmlChunk.indexOf("<", pos);
+          if (lt === -1) break;
+          const gt = xmlChunk.indexOf(">", lt);
+          if (gt === -1) break;
+          const tag = xmlChunk.slice(lt + 1, gt);
+          if (tag.startsWith("!") || tag.startsWith("?") || tag.startsWith("/")) {
+            pos = gt + 1;
+            continue;
+          }
+          const sp = tag.indexOf(" ");
+          const rawName = sp === -1 ? tag : tag.slice(0, sp);
+          const colon = rawName.indexOf(":");
+          const localName = colon === -1 ? rawName : rawName.slice(colon + 1);
+          if (localName === "rPh") {
+            const rPhEnd = xmlChunk.indexOf("</" + rawName + ">", gt + 1);
+            pos = rPhEnd === -1 ? gt + 1 : rPhEnd + rawName.length + 3;
+            continue;
+          }
+          if (localName === "t" && !tag.endsWith("/")) {
+            const closeTag = "</" + rawName + ">";
+            const end = xmlChunk.indexOf(closeTag, gt + 1);
+            if (end !== -1) {
+              out += decodeXml(xmlChunk.slice(gt + 1, end));
+              pos = end + closeTag.length;
+              continue;
+            }
+          }
+          pos = gt + 1;
+        }
+        return out;
+      }
+
+      function parseSharedStrings(xml) {
+        const out = [];
+        if (!xml) return out;
+        let pos = 0;
+        const len = xml.length;
+        while (pos < len) {
+          const lt = xml.indexOf("<", pos);
+          if (lt === -1) break;
+          const gt = xml.indexOf(">", lt);
+          if (gt === -1) break;
+          const tag = xml.slice(lt + 1, gt);
+          const sp = tag.indexOf(" ");
+          const rawName = sp === -1 ? tag : tag.slice(0, sp);
+          const colon = rawName.indexOf(":");
+          const localName = colon === -1 ? rawName : rawName.slice(colon + 1);
+          if (localName === "si") {
+            if (tag.endsWith("/")) {
+              out.push("");
+              pos = gt + 1;
+              continue;
+            }
+            const closeTag = "</" + rawName + ">";
+            const siEnd = xml.indexOf(closeTag, gt + 1);
+            if (siEnd === -1) break;
+            out.push(extractInnerTextTags(xml.slice(gt + 1, siEnd)));
+            pos = siEnd + closeTag.length;
+          } else {
+            pos = gt + 1;
+          }
+        }
+        return out;
+      }
+
+      function colRefToIndex(ref) {
+        let col = 0;
+        for (let i = 0; i < ref.length; i++) {
+          const ch = ref.charCodeAt(i);
+          if (ch >= 65 && ch <= 90) col = col * 26 + (ch - 64);
+          else if (ch >= 97 && ch <= 122) col = col * 26 + (ch - 96);
+          else break;
+        }
+        return col - 1;
+      }
+
+      function parseAttr(attrs, name) {
+        const idx = attrs.indexOf(" " + name + "=\"");
+        if (idx !== -1) {
+          const start = idx + name.length + 3;
+          const end = attrs.indexOf("\"", start);
+          return end !== -1 ? attrs.slice(start, end) : "";
+        }
+        if (attrs.startsWith(name + "=\"")) {
+          const start = name.length + 2;
+          const end = attrs.indexOf("\"", start);
+          return end !== -1 ? attrs.slice(start, end) : "";
+        }
+        return "";
+      }
+
+      function findFirstSheetPrefix(xml, startPos) {
+        let pos = startPos;
+        while (pos < xml.length) {
+          const lt = xml.indexOf("<", pos);
+          if (lt === -1) break;
+          const gt = xml.indexOf(">", lt);
+          if (gt === -1) break;
+          const inner = xml.slice(lt + 1, gt);
+          if (inner.startsWith("!") || inner.startsWith("?") || inner.startsWith("/")) {
+            pos = gt + 1;
+            continue;
+          }
+          const sp = inner.search(/[ \/>]/);
+          const raw = sp === -1 ? inner : inner.slice(0, sp);
+          const colon = raw.indexOf(":");
+          const local = colon === -1 ? raw : raw.slice(colon + 1);
+          if (local === "row") {
+            return colon === -1 ? "" : raw.slice(0, colon + 1);
+          }
+          pos = gt + 1;
+        }
+        return "";
+      }
+
+      function parseSheetRows(xml, sst) {
+        const rows = [];
+        const dataMarker = xml.indexOf("sheetData>");
+        let pos = dataMarker !== -1 ? dataMarker + 10 : 0;
+        const prefix = findFirstSheetPrefix(xml, pos);
+        const openRow = "<" + prefix + "row";
+        const closeRow = "</" + prefix + "row>";
+        const openC = "<" + prefix + "c";
+        const closeC = "</" + prefix + "c>";
+        const openV = "<" + prefix + "v";
+        const closeV = "</" + prefix + "v>";
+        const len = xml.length;
+
+        while (pos < len) {
+          const rStart = xml.indexOf(openRow, pos);
+          if (rStart === -1) break;
+          const nextCh = xml[rStart + openRow.length];
+          if (nextCh !== " " && nextCh !== ">" && nextCh !== "/") {
+            pos = rStart + openRow.length;
+            continue;
+          }
+          const rGt = xml.indexOf(">", rStart);
+          if (rGt === -1) break;
+          if (xml[rGt - 1] === "/") {
+            rows.push([]);
+            pos = rGt + 1;
+            continue;
+          }
+          const rEnd = xml.indexOf(closeRow, rGt + 1);
+          if (rEnd === -1) break;
+
+          const rowArr = [];
+          let cPos = rGt + 1;
+          let fallbackCol = 0;
+
+          while (cPos < rEnd) {
+            const cStart = xml.indexOf(openC, cPos);
+            if (cStart === -1 || cStart >= rEnd) break;
+            const cNext = xml[cStart + openC.length];
+            if (cNext !== " " && cNext !== ">" && cNext !== "/") {
+              cPos = cStart + openC.length;
+              continue;
+            }
+            const cGt = xml.indexOf(">", cStart);
+            if (cGt === -1 || cGt > rEnd) break;
+            const attrs = xml.slice(cStart + openC.length, cGt);
+            const ref = parseAttr(attrs, "r");
+            const colIdx = ref ? colRefToIndex(ref) : fallbackCol;
+            fallbackCol = colIdx + 1;
+
+            if (xml[cGt - 1] === "/") {
+              cPos = cGt + 1;
+              continue;
+            }
+
+            const cEnd = xml.indexOf(closeC, cGt + 1);
+            if (cEnd === -1 || cEnd > rEnd) break;
+
+            const tType = parseAttr(attrs, "t") || "n";
+            let val = "";
+            if (tType === "inlineStr") {
+              val = extractInnerTextTags(xml.slice(cGt + 1, cEnd));
+            } else {
+              const vStart = xml.indexOf(openV, cGt + 1);
+              if (vStart !== -1 && vStart < cEnd) {
+                const vGt = xml.indexOf(">", vStart);
+                const vEnd = xml.indexOf(closeV, vGt + 1);
+                if (vEnd !== -1 && vEnd < cEnd) {
+                  const rawVal = xml.slice(vGt + 1, vEnd);
+                  val = tType === "s" ? (sst[parseInt(rawVal, 10)] || "") : decodeXml(rawVal);
+                }
+              }
+            }
+            rowArr[colIdx] = val;
+            cPos = cEnd + closeC.length;
+          }
+
+          rows.push(rowArr);
+          pos = rEnd + closeRow.length;
+        }
+        return rows;
+      }
+
+      async function resolveWorkbookTargets(zip) {
+        const wbXml = await zip.readText("xl/workbook.xml");
+        const relsXml = await zip.readText("xl/_rels/workbook.xml.rels");
+
+        const relMap = {};
+        if (relsXml) {
+          const relRegex = /<Relationship\b([^>]+)\/?>/gi;
+          let m;
+          while ((m = relRegex.exec(relsXml)) !== null) {
+            const attrs = m[1];
+            const id = parseAttr(attrs, "Id");
+            const target = parseAttr(attrs, "Target");
+            const type = parseAttr(attrs, "Type");
+            if (id && target) {
+              const normTarget = target.startsWith("/") ? target.slice(1) : ("xl/" + target.replace(/^\.\//, ""));
+              relMap[id] = { target: normTarget, type: type };
+            }
+          }
+        }
+
+        let sstPath = "xl/sharedStrings.xml";
+        Object.keys(relMap).forEach(function (id) {
+          if (relMap[id].type && relMap[id].type.endsWith("/sharedStrings")) {
+            sstPath = relMap[id].target;
+          }
+        });
+
+        const sheets = [];
+        if (wbXml) {
+          const sheetRegex = /<(?:\w+:)?sheet\b([^>]+)\/?>/gi;
+          let m;
+          while ((m = sheetRegex.exec(wbXml)) !== null) {
+            const attrs = m[1];
+            const name = decodeXml(parseAttr(attrs, "name"));
+            const rid = parseAttr(attrs, "r:id") || parseAttr(attrs, "id");
+            const target = rid && relMap[rid] ? relMap[rid].target : null;
+            if (target) sheets.push({ name: name, target: target });
+          }
+        }
+
+        if (sheets.length === 0) {
+          const fallback = Object.keys(zip.entries).find(function (k) {
+            return /^xl\/worksheets\/.*\.xml$/i.test(k);
+          });
+          if (fallback) sheets.push({ name: "Sheet1", target: fallback });
+        }
+
+        return { sstPath: sstPath, sheets: sheets };
+      }
+
+      function parseCsvText(text) {
+        const lines = [];
+        let row = [];
+        let cur = "";
+        let inQuotes = false;
+        const firstLine = text.slice(0, 1000);
+        const delim = (firstLine.split("\t").length > firstLine.split(",").length) ? "\t" : ",";
+        const cleanText = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+
+        for (let i = 0; i < cleanText.length; i++) {
+          const ch = cleanText[i];
+          if (inQuotes) {
+            if (ch === "\"") {
+              if (cleanText[i + 1] === "\"") {
+                cur += "\"";
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              cur += ch;
+            }
+          } else if (ch === "\"") {
+            inQuotes = true;
+          } else if (ch === delim) {
+            row.push(cur);
+            cur = "";
+          } else if (ch === "\n") {
+            row.push(cur);
+            lines.push(row);
+            row = [];
+            cur = "";
+          } else if (ch !== "\r") {
+            cur += ch;
+          }
+        }
+        if (cur.length > 0 || row.length > 0) {
+          row.push(cur);
+          lines.push(row);
+        }
+        return lines;
+      }
+
+      // ---------------------------------------------------------
+      // Domain parser: transform sheet rows into searchable items
+      // ---------------------------------------------------------
+      function hydrateRecord(rec) {
+        const pm = calcProfitMetrics(rec.cost, rec.price);
+        rec.profitAmount = pm.profitAmount;
+        rec.profitPct = pm.profitPct;
+        rec.placeholderCost = pm.placeholderCost;
+        if (rec.priceVat === undefined) rec.priceVat = calcPriceWithVat(rec.price);
+        if (!rec.codeNorm) rec.codeNorm = normalizeCode(rec.code);
+        if (!rec.nameNorm) rec.nameNorm = normalizeText(rec.name);
+        if (!rec.barcodesNorm) rec.barcodesNorm = rec.barcodes.map(function (b) { return normalizeCode(b.code); });
+        return rec;
+      }
+
+      function extractCatalogFromRows(rows, fileName, sheetName) {
+        let headerIdx = -1;
+        let colMap = {
+          code: 0,
+          name: 1,
+          unitCode: 4,
+          unitName: 5,
+          factor: 6,
+          cost: 7,
+          price: 8
+        };
+
+        const scanLimit = Math.min(rows.length, 30);
+        for (let r = 0; r < scanLimit; r++) {
+          const row = rows[r];
+          if (!row || row.length === 0) continue;
+          const normCells = row.map(function (c) { return normalizeText(c); });
+          const codeCol = normCells.findIndex(function (c) { return c === "رمز الصنف" || c === "كود الصنف"; });
+          const nameCol = normCells.findIndex(function (c) { return c === "اسم الصنف" || c === "البيان"; });
+          if (codeCol !== -1 && nameCol !== -1) {
+            headerIdx = r;
+            const uc = normCells.findIndex(function (c) { return c === "رمز الوحده" || c === "رمز الوحدة" || c === "الباركود"; });
+            const un = normCells.findIndex(function (c) { return c === "اسم الوحده" || c === "اسم الوحدة" || c === "الوحده" || c === "الوحدة"; });
+            const fc = normCells.findIndex(function (c) { return c === "كسر الوحده" || c === "كسر الوحدة" || c === "العبوه" || c === "العبوة"; });
+            const cc = normCells.findIndex(function (c) { return c === "متوسط التكلفه" || c === "متوسط التكلفة" || c === "التكلفه" || c === "التكلفة"; });
+            const pc = normCells.findIndex(function (c) { return c === "سعر التجزئه" || c === "سعر التجزئة" || c === "سعر البيع"; });
+
+            colMap = {
+              code: codeCol,
+              name: nameCol,
+              unitCode: uc !== -1 ? uc : 4,
+              unitName: un !== -1 ? un : 5,
+              factor: fc !== -1 ? fc : 6,
+              cost: cc !== -1 ? cc : 7,
+              price: pc !== -1 ? pc : 8
+            };
+            break;
+          }
+        }
+
+        if (headerIdx === -1) {
+          throw new Error("لم يتم العثور على صف العناوين المطلوب (رمز الصنف، اسم الصنف، متوسط التكلفه، سعر التجزئه).");
+        }
+
+        const bannerLines = [];
+        for (let r = 0; r < headerIdx; r++) {
+          const row = rows[r];
+          if (!row) continue;
+          const line = row.map(function (c) { return (c || "").trim(); }).filter(Boolean).join(" - ");
+          if (line) bannerLines.push(line);
+        }
+
+        const storeTitle = bannerLines[0] || "";
+        let reportDate = "";
+        for (let b = 0; b < bannerLines.length; b++) {
+          const m = bannerLines[b].match(/(\d{1,2}\/\d{1,2}\/\d{2,4})/);
+          if (m) {
+            reportDate = m[1];
+            break;
+          }
+        }
+
+        const items = [];
+        let currentItem = null;
+
+        function pushItem(it) {
+          if (!it || it.units.length === 0) return;
+          const buckets = new Map();
+          for (let uIdx = 0; uIdx < it.units.length; uIdx++) {
+            const u = it.units[uIdx];
+            const key = u.cost + "|" + u.price + "|" + u.factor;
+            let bucket = buckets.get(key);
+            if (!bucket) {
+              const pm = calcProfitMetrics(u.cost, u.price);
+              bucket = {
+                code: it.code,
+                name: it.name,
+                unit: u.unit || "حبه",
+                factor: u.factor,
+                cost: u.cost,
+                price: u.price,
+                priceVat: calcPriceWithVat(u.price),
+                profitAmount: pm.profitAmount,
+                profitPct: pm.profitPct,
+                placeholderCost: pm.placeholderCost,
+                barcodes: [],
+                codeNorm: normalizeCode(it.code),
+                nameNorm: normalizeText(it.name),
+                barcodesNorm: []
+              };
+              buckets.set(key, bucket);
+            }
+            if (u.barcode && !bucket.barcodes.some(function (b) { return b.code === u.barcode; })) {
+              bucket.barcodes.push({ code: u.barcode, unit: u.unit });
+              bucket.barcodesNorm.push(normalizeCode(u.barcode));
+            }
+          }
+          buckets.forEach(function (rec) {
+            items.push(rec);
+          });
+        }
+
+        for (let r = headerIdx + 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row || row.length === 0) {
+            if (currentItem) {
+              pushItem(currentItem);
+              currentItem = null;
+            }
+            continue;
+          }
+
+          const rawCode = (row[colMap.code] || "").trim();
+          const rawName = (row[colMap.name] || "").trim();
+          const rawUnitCode = (row[colMap.unitCode] || "").trim();
+          const rawUnitName = (row[colMap.unitName] || "").trim();
+          const rawFactor = (row[colMap.factor] || "").trim();
+          const rawCost = (row[colMap.cost] || "").trim();
+          const rawPrice = (row[colMap.price] || "").trim();
+
+          if (!rawCode && !rawName && !rawUnitCode && !rawUnitName && !rawCost && !rawPrice) {
+            if (currentItem) {
+              pushItem(currentItem);
+              currentItem = null;
+            }
+            continue;
+          }
+
+          if (normalizeText(rawCode) === "رمز الصنف" && normalizeText(rawName) === "اسم الصنف") {
+            continue;
+          }
+
+          if (rawCode) {
+            if (currentItem) pushItem(currentItem);
+            const hasDirectPrices = rawCost !== "" || rawPrice !== "";
+            currentItem = {
+              code: rawCode,
+              name: rawName,
+              units: []
+            };
+            if (hasDirectPrices) {
+              currentItem.units.push({
+                barcode: rawUnitCode || rawCode,
+                unit: rawUnitName || "حبه",
+                factor: parseNum(rawFactor) || 1,
+                cost: parseNum(rawCost),
+                price: parseNum(rawPrice)
+              });
+            }
+          } else if (currentItem) {
+            currentItem.units.push({
+              barcode: rawUnitCode,
+              unit: rawUnitName || "حبه",
+              factor: parseNum(rawFactor) || 1,
+              cost: parseNum(rawCost),
+              price: parseNum(rawPrice)
+            });
+          }
+        }
+        if (currentItem) pushItem(currentItem);
+
+        if (items.length === 0) {
+          throw new Error("الملف لا يحتوي على أصناف صالحة للعرض.");
+        }
+
+        let totalBarcodes = 0;
+        for (let i = 0; i < items.length; i++) {
+          totalBarcodes += items[i].barcodes.length;
+        }
+
+        return {
+          records: items,
+          meta: {
+            fileName: fileName,
+            sheetName: sheetName,
+            storeTitle: storeTitle,
+            reportDate: reportDate,
+            itemCount: items.length,
+            barcodeCount: totalBarcodes,
+            version: APP_VERSION,
+            loadedAt: new Date().toISOString()
+          }
+        };
+      }
+
+      // ---------------------------------------------------------
+      // IndexedDB caching (local offline persistence)
+      // ---------------------------------------------------------
+      function openDb() {
+        return new Promise(function (resolve, reject) {
+          if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function () {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE);
+            }
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error); };
+        });
+      }
+
+      async function saveCatalogToCache(meta, records) {
+        try {
+          const db = await openDb();
+          await new Promise(function (resolve, reject) {
+            const tx = db.transaction(DB_STORE, "readwrite");
+            tx.objectStore(DB_STORE).put({ meta: meta, records: records }, DB_KEY);
+            tx.oncomplete = resolve;
+            tx.onerror = function () { reject(tx.error); };
+          });
+          db.close();
+          els.clearCacheBtn.hidden = false;
+        } catch (_) {}
+      }
+
+      async function loadCatalogFromCache() {
+        try {
+          const db = await openDb();
+          const data = await new Promise(function (resolve, reject) {
+            const tx = db.transaction(DB_STORE, "readonly");
+            const req = tx.objectStore(DB_STORE).get(DB_KEY);
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { reject(req.error); };
+          });
+          db.close();
+          return data;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function clearCatalogCache() {
+        try {
+          const db = await openDb();
+          await new Promise(function (resolve, reject) {
+            const tx = db.transaction(DB_STORE, "readwrite");
+            tx.objectStore(DB_STORE).delete(DB_KEY);
+            tx.oncomplete = resolve;
+            tx.onerror = function () { reject(tx.error); };
+          });
+          db.close();
+        } catch (_) {}
+        state.records = [];
+        state.filteredIndices = [];
+        state.meta = null;
+        state.query = "";
+        els.searchInput.value = "";
+        els.clearSearchBtn.classList.remove("visible");
+        els.clearCacheBtn.hidden = true;
+        els.exportBtn.disabled = true;
+        els.workspace.classList.remove("visible");
+        els.dropzone.style.display = "block";
+        els.metaLine.innerHTML = "<span class=\"meta-pill\">ارفع ملف قائمة الأسعار بصيغة Excel للبدء</span>";
+        showToast("تم مسح الملف المحفوظ");
+      }
+
+      // ---------------------------------------------------------
+      // File loading pipeline
+      // ---------------------------------------------------------
+      async function handleFile(file) {
+        if (!file) return;
+        const t0 = performance.now();
+        hideStatus();
+
+        const lowerName = file.name.toLowerCase();
+        if (lowerName.endsWith(".xls")) {
+          showStatus("هذا الملف بصيغة Excel قديمة (.xls). يرجى حفظه بصيغة (.xlsx) من الإكسل ثم رفعه هنا.", true);
+          return;
+        }
+
+        try {
+          showStatus("جاري قراءة وفك ضغط الملف (" + file.name + ")...", false);
+          const buffer = new Uint8Array(await file.arrayBuffer());
+
+          if (buffer.length >= 4 && buffer[0] === 0xD0 && buffer[1] === 0xCF && buffer[2] === 0x11 && buffer[3] === 0xE0) {
+            throw new Error("هذا الملف بصيغة Excel قديمة (.xls). يرجى حفظه بصيغة (.xlsx) ثم رفعه هنا.");
+          }
+
+          let rows;
+          let sheetName = "CSV";
+
+          if (lowerName.endsWith(".csv") || lowerName.endsWith(".tsv")) {
+            const text = new TextDecoder("utf-8").decode(buffer);
+            rows = parseCsvText(text);
+          } else {
+            const zip = await unzipEntries(buffer);
+            const resolved = await resolveWorkbookTargets(zip);
+            if (resolved.sheets.length === 0) {
+              throw new Error("لم يتم العثور على أوراق عمل داخل ملف الإكسل.");
+            }
+            const preferredSheet = resolved.sheets.find(function (s) {
+              return normalizeText(s.name).includes("قائمه الاسعار");
+            }) || resolved.sheets[0];
+
+            sheetName = preferredSheet.name;
+            showStatus("جاري تجهيز جدول الأصناف والأسعار ونسب الربحية...", false);
+            await new Promise(function (r) { setTimeout(r, 15); });
+
+            const sstXml = await zip.readText(resolved.sstPath);
+            const sst = parseSharedStrings(sstXml);
+            const sheetXml = await zip.readText(preferredSheet.target);
+            if (!sheetXml) {
+              throw new Error("تعذر قراءة بيانات ورقة العمل داخل الملف.");
+            }
+            rows = parseSheetRows(sheetXml, sst);
+          }
+
+          const parsed = extractCatalogFromRows(rows, file.name, sheetName);
+          const elapsedSec = ((performance.now() - t0) / 1000).toFixed(2);
+
+          applyLoadedCatalog(parsed.meta, parsed.records, false);
+          saveCatalogToCache(parsed.meta, parsed.records);
+          hideStatus();
+          showToast("تم تحميل " + fmtInt(parsed.meta.itemCount) + " صنف خلال " + elapsedSec + " ثانية");
+        } catch (err) {
+          showStatus(err && err.message ? err.message : "حدث خطأ غير متوقع أثناء قراءة الملف.", true);
+        }
+      }
+
+      function applyLoadedCatalog(meta, records, fromCache) {
+        state.meta = meta;
+        for (let i = 0; i < records.length; i++) {
+          if (records[i].profitPct === undefined) hydrateRecord(records[i]);
+        }
+        state.records = records;
+        state.query = "";
+        state.page = 1;
+        state.sortBy = "relevance";
+        state.sortDir = "asc";
+        els.searchInput.value = "";
+        els.clearSearchBtn.classList.remove("visible");
+
+        const pills = [];
+        if (meta.storeTitle) {
+          pills.push("<span class=\"meta-pill\"><strong>" + escapeHtml(meta.storeTitle) + "</strong></span>");
+        }
+        if (meta.reportDate) {
+          pills.push("<span class=\"meta-pill\">تاريخ القائمة: <strong>" + escapeHtml(meta.reportDate) + "</strong></span>");
+        }
+        pills.push("<span class=\"meta-pill\">الأصناف: <strong>" + fmtInt(meta.itemCount) + "</strong></span>");
+        pills.push("<span class=\"meta-pill\">الباركودات: <strong>" + fmtInt(meta.barcodeCount) + "</strong></span>");
+        if (fromCache) {
+          pills.push("<span class=\"meta-pill meta-pill-file\">محفوظ: <strong title=\"" + escapeHtml(meta.fileName) + "\">" + escapeHtml(meta.fileName) + "</strong></span>");
+        } else {
+          pills.push("<span class=\"meta-pill meta-pill-file\">الملف: <strong title=\"" + escapeHtml(meta.fileName) + "\">" + escapeHtml(meta.fileName) + "</strong></span>");
+        }
+        els.metaLine.innerHTML = pills.join("");
+
+        els.dropzone.style.display = "none";
+        els.workspace.classList.add("visible");
+        els.exportBtn.disabled = false;
+        els.clearCacheBtn.hidden = false;
+
+        runSearch();
+        if (!fromCache) els.searchInput.focus();
+      }
+
+      // ---------------------------------------------------------
+      // Search & Ranking Engine
+      // ---------------------------------------------------------
+      function scoreMatch(rec, tokens, rawQueryNorm, scope) {
+        let bestRank = 99;
+
+        if (scope === "code") {
+          for (let t = 0; t < tokens.length; t++) {
+            const tok = tokens[t];
+            const inCode = rec.codeNorm.includes(tok);
+            let inBc = false;
+            for (let b = 0; b < rec.barcodesNorm.length; b++) {
+              if (rec.barcodesNorm[b].includes(tok)) {
+                inBc = true;
+                break;
+              }
+            }
+            if (!inCode && !inBc) return -1;
+          }
+          if (rec.codeNorm === rawQueryNorm || rec.barcodesNorm.some(function (bc) { return bc === rawQueryNorm; })) return 0;
+          if (rec.codeNorm.startsWith(rawQueryNorm) || rec.barcodesNorm.some(function (bc) { return bc.startsWith(rawQueryNorm); })) return 1;
+          return 2;
+        }
+
+        if (scope === "name") {
+          for (let t = 0; t < tokens.length; t++) {
+            if (!rec.nameNorm.includes(tokens[t])) return -1;
+          }
+          return rec.nameNorm.startsWith(rawQueryNorm) ? 3 : 4;
+        }
+
+        for (let t = 0; t < tokens.length; t++) {
+          const tok = tokens[t];
+          if (rec.nameNorm.includes(tok)) continue;
+          if (rec.codeNorm.includes(tok)) continue;
+          let foundBc = false;
+          for (let b = 0; b < rec.barcodesNorm.length; b++) {
+            if (rec.barcodesNorm[b].includes(tok)) {
+              foundBc = true;
+              break;
+            }
+          }
+          if (!foundBc) return -1;
+        }
+
+        for (let b = 0; b < rec.barcodesNorm.length; b++) {
+          if (rec.barcodesNorm[b] === rawQueryNorm) return 0;
+        }
+        if (rec.codeNorm === rawQueryNorm) return 0;
+
+        for (let b = 0; b < rec.barcodesNorm.length; b++) {
+          if (rec.barcodesNorm[b].startsWith(rawQueryNorm)) bestRank = Math.min(bestRank, 1);
+        }
+        if (rec.codeNorm.startsWith(rawQueryNorm)) bestRank = Math.min(bestRank, 1);
+
+        if (bestRank <= 1) return bestRank;
+
+        for (let b = 0; b < rec.barcodesNorm.length; b++) {
+          if (rec.barcodesNorm[b].includes(rawQueryNorm)) return 2;
+        }
+        if (rec.codeNorm.includes(rawQueryNorm)) return 2;
+        if (rec.nameNorm.startsWith(rawQueryNorm)) return 3;
+        return 4;
+      }
+
+      function executeSearchQuery(rawQuery) {
+        const normQuery = normalizeText(rawQuery);
+        const tokens = normQuery ? normQuery.split(" ").filter(Boolean) : [];
+        const records = state.records;
+        const indices = [];
+        let scores = null;
+
+        if (tokens.length === 0) {
+          for (let i = 0; i < records.length; i++) indices.push(i);
+        } else {
+          scores = new Int8Array(records.length);
+          const rawCodeNorm = normalizeCode(rawQuery).replace(/\s+/g, " ").trim();
+          for (let i = 0; i < records.length; i++) {
+            const sc = scoreMatch(records[i], tokens, rawCodeNorm, state.scope);
+            if (sc !== -1) {
+              scores[i] = sc;
+              indices.push(i);
+            }
+          }
+        }
+        return { indices: indices, scores: scores, tokens: tokens };
+      }
+
+      function runSearch() {
+        let res = executeSearchQuery(state.query);
+
+        // Automatic UPC-A fallback if 13-digit EAN starting with 0 has zero matches
+        const cleanDigits = normalizeCode(state.query).trim();
+        if (res.indices.length === 0 && /^0\d{12}$/.test(cleanDigits)) {
+          const fallbackQuery = cleanDigits.slice(1);
+          const fbRes = executeSearchQuery(fallbackQuery);
+          if (fbRes.indices.length > 0) {
+            res = fbRes;
+          }
+        }
+
+        const indices = res.indices;
+        const scores = res.scores;
+        const records = state.records;
+
+        if (state.sortBy === "relevance") {
+          if (scores) {
+            indices.sort(function (a, b) {
+              if (scores[a] !== scores[b]) return scores[a] - scores[b];
+              return a - b;
+            });
+          }
+        } else {
+          const field = state.sortBy;
+          const dir = state.sortDir === "asc" ? 1 : -1;
+          indices.sort(function (a, b) {
+            const ra = records[a];
+            const rb = records[b];
+            if (field === "profitPct") {
+              const va = ra.profitPct === null ? -Infinity : ra.profitPct;
+              const vb = rb.profitPct === null ? -Infinity : rb.profitPct;
+              if (ra.profitPct === null && rb.profitPct === null) return a - b;
+              if (ra.profitPct === null) return 1;
+              if (rb.profitPct === null) return -1;
+              return (va - vb) * dir;
+            }
+            if (field === "cost" || field === "price" || field === "priceVat") {
+              return (ra[field] - rb[field]) * dir;
+            }
+            return ra[field].localeCompare(rb[field], "ar") * dir;
+          });
+        }
+
+        state.filteredIndices = indices;
+        state.page = 1;
+        renderResults(res.tokens);
+      }
+
+      // ---------------------------------------------------------
+      // Match Highlighting
+      // ---------------------------------------------------------
+      function highlightCodeText(text, tokens) {
+        if (!text || tokens.length === 0) return escapeHtml(text);
+        const lower = normalizeCode(text);
+        const ranges = [];
+        for (let t = 0; t < tokens.length; t++) {
+          const tok = tokens[t];
+          if (!tok) continue;
+          let idx = lower.indexOf(tok);
+          while (idx !== -1) {
+            ranges.push([idx, idx + tok.length]);
+            idx = lower.indexOf(tok, idx + tok.length);
+          }
+        }
+        return applyHighlightRanges(text, ranges);
+      }
+
+      function highlightArabicText(text, tokens) {
+        if (!text || tokens.length === 0) return escapeHtml(text);
+        let norm = "";
+        const map = [];
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (/[\u064B-\u065F\u0670\u0640]/.test(ch)) continue;
+          const codePt = ch.charCodeAt(0);
+          let mapped = ch;
+          if (/[أإآٱ]/.test(ch)) mapped = "ا";
+          else if (ch === "ة") mapped = "ه";
+          else if (ch === "ى") mapped = "ي";
+          else if (codePt >= 0x0660 && codePt <= 0x0669) mapped = String(codePt - 0x0660);
+          else if (codePt >= 0x06F0 && codePt <= 0x06F9) mapped = String(codePt - 0x06F0);
+          else mapped = ch.toLowerCase();
+
+          if (/\s/.test(mapped)) {
+            if (norm.length > 0 && norm[norm.length - 1] !== " ") {
+              norm += " ";
+              map.push(i);
+            }
+          } else {
+            norm += mapped;
+            map.push(i);
+          }
+        }
+
+        const ranges = [];
+        for (let t = 0; t < tokens.length; t++) {
+          const tok = tokens[t];
+          if (!tok) continue;
+          let idx = norm.indexOf(tok);
+          while (idx !== -1) {
+            const origStart = map[idx];
+            const lastNormIdx = idx + tok.length - 1;
+            const origEnd = (map[lastNormIdx] !== undefined ? map[lastNormIdx] + 1 : text.length);
+            ranges.push([origStart, origEnd]);
+            idx = norm.indexOf(tok, idx + tok.length);
+          }
+        }
+        return applyHighlightRanges(text, ranges);
+      }
+
+      function applyHighlightRanges(text, ranges) {
+        if (ranges.length === 0) return escapeHtml(text);
+        ranges.sort(function (a, b) { return a[0] - b[0]; });
+        const merged = [ranges[0]];
+        for (let i = 1; i < ranges.length; i++) {
+          const prev = merged[merged.length - 1];
+          if (ranges[i][0] <= prev[1]) {
+            prev[1] = Math.max(prev[1], ranges[i][1]);
+          } else {
+            merged.push(ranges[i]);
+          }
+        }
+        let html = "";
+        let cursor = 0;
+        for (let i = 0; i < merged.length; i++) {
+          const r = merged[i];
+          if (r[0] > cursor) html += escapeHtml(text.slice(cursor, r[0]));
+          html += "<mark>" + escapeHtml(text.slice(r[0], r[1])) + "</mark>";
+          cursor = r[1];
+        }
+        if (cursor < text.length) html += escapeHtml(text.slice(cursor));
+        return html;
+      }
+
+      function orderBarcodesForDisplay(barcodes, tokens) {
+        if (barcodes.length <= 1 || tokens.length === 0) return barcodes;
+        const matched = [];
+        const rest = [];
+        for (let i = 0; i < barcodes.length; i++) {
+          const bcNorm = normalizeCode(barcodes[i].code);
+          const hits = tokens.some(function (tok) { return bcNorm.includes(tok); });
+          if (hits) matched.push(barcodes[i]);
+          else rest.push(barcodes[i]);
+        }
+        return matched.concat(rest);
+      }
+
+      function renderSortIndicators() {
+        const fields = ["code", "name", "cost", "profitPct", "price", "priceVat"];
+        for (let i = 0; i < fields.length; i++) {
+          const f = fields[i];
+          const el = document.getElementById("sort-" + f);
+          if (!el) continue;
+          if (state.sortBy === f) {
+            el.textContent = state.sortDir === "asc" ? "▲" : "▼";
+          } else {
+            el.textContent = "";
+          }
+        }
+      }
+
+      function renderProfitInfo(rec) {
+        if (rec.price <= 0) {
+          return {
+            badgeClass: "profit-na",
+            badgeText: "غير مسعر",
+            subText: ""
+          };
+        }
+        if (rec.profitPct === null) {
+          return {
+            badgeClass: "profit-na",
+            badgeText: "غير محددة",
+            subText: rec.placeholderCost ? "تكلفة رمزية 0.01" : "بدون تكلفة"
+          };
+        }
+        let cls = "profit-good";
+        if (rec.profitPct < 0) cls = "profit-neg";
+        else if (rec.profitPct < 10) cls = "profit-low";
+        return {
+          badgeClass: cls,
+          badgeText: fmtPct(rec.profitPct),
+          subText: "الربح: " + fmtMoney(rec.profitAmount)
+        };
+      }
+
+      function renderResults(tokensArg) {
+        const tokens = tokensArg !== undefined
+          ? tokensArg
+          : (normalizeText(state.query) ? normalizeText(state.query).split(" ").filter(Boolean) : []);
+
+        const totalFiltered = state.filteredIndices.length;
+        const totalAll = state.records.length;
+        const totalPages = Math.max(1, Math.ceil(totalFiltered / state.pageSize));
+        if (state.page > totalPages) state.page = totalPages;
+
+        const startIdx = (state.page - 1) * state.pageSize;
+        const endIdx = Math.min(totalFiltered, startIdx + state.pageSize);
+
+        if (tokens.length === 0) {
+          els.resultsCount.innerHTML = "عرض جميع الأصناف: <strong>" + fmtInt(totalAll) + "</strong> صنف";
+        } else {
+          els.resultsCount.innerHTML = "نتائج البحث: <strong>" + fmtInt(totalFiltered) + "</strong> من أصل " + fmtInt(totalAll) + " صنف";
+        }
+
+        renderSortIndicators();
+
+        if (totalFiltered === 0) {
+          els.tableBody.innerHTML = "";
+          els.mobileCards.innerHTML = "";
+          els.emptyState.classList.add("visible");
+          els.paginationBar.style.display = "none";
+          return;
+        }
+
+        els.emptyState.classList.remove("visible");
+        els.paginationBar.style.display = "flex";
+
+        const tableRowsHtml = [];
+        const mobileCardsHtml = [];
+
+        for (let i = startIdx; i < endIdx; i++) {
+          const rec = state.records[state.filteredIndices[i]];
+          const rowNum = i + 1;
+          const orderedBarcodes = orderBarcodesForDisplay(rec.barcodes, tokens);
+
+          const codeHtml = highlightCodeText(rec.code, tokens);
+          const nameHtml = highlightArabicText(rec.name, tokens);
+
+          let unitBadge = "";
+          if (rec.factor > 1 || (rec.unit && rec.unit !== "حبه")) {
+            const factorTxt = rec.factor > 1 ? " ×" + rec.factor : "";
+            unitBadge = " <span class=\"unit-tag\">" + escapeHtml(rec.unit) + factorTxt + "</span>";
+          }
+
+          let barcodesHtml = "";
+          if (orderedBarcodes.length === 0) {
+            barcodesHtml = "<span style=\"color:var(--text-light)\">-</span>";
+          } else {
+            const primary = orderedBarcodes[0];
+            barcodesHtml = "<div class=\"barcode-stack\">" +
+              "<span class=\"mono-code copyable\" data-copy=\"" + escapeHtml(primary.code) + "\" title=\"اضغط لنسخ الباركود\">" +
+              highlightCodeText(primary.code, tokens) + "</span>";
+            if (orderedBarcodes.length > 1) {
+              const extras = orderedBarcodes.slice(1).map(function (b) {
+                return "<span class=\"mono-code copyable\" data-copy=\"" + escapeHtml(b.code) + "\" title=\"" + escapeHtml(b.unit || "باركود إضافي") + " (اضغط للنسخ)\">" +
+                  highlightCodeText(b.code, tokens) + "</span>";
+              }).join("");
+              barcodesHtml += "<div class=\"barcode-extra-row\">" + extras + "</div>";
+            }
+            barcodesHtml += "</div>";
+          }
+
+          const costStr = fmtMoney(rec.cost);
+          const priceStr = fmtMoney(rec.price);
+          const priceVatStr = fmtMoney(rec.priceVat);
+          const vatAmtStr = fmtMoney(Math.max(0, rec.priceVat - rec.price));
+          const pInfo = renderProfitInfo(rec);
+
+          tableRowsHtml.push(
+            "<tr>" +
+              "<td class=\"row-idx\">" + rowNum + "</td>" +
+              "<td><span class=\"mono-code copyable\" data-copy=\"" + escapeHtml(rec.code) + "\" title=\"اضغط لنسخ رمز الصنف\">" + codeHtml + "</span></td>" +
+              "<td>" + barcodesHtml + "</td>" +
+              "<td class=\"item-name\">" + nameHtml + unitBadge + "</td>" +
+              "<td class=\"num price-cost\">" + costStr + "</td>" +
+              "<td class=\"num\">" +
+                "<div class=\"profit-wrap\">" +
+                  "<span class=\"profit-badge " + pInfo.badgeClass + "\">" + pInfo.badgeText + "</span>" +
+                  (pInfo.subText ? "<span class=\"profit-sub\">" + pInfo.subText + "</span>" : "") +
+                "</div>" +
+              "</td>" +
+              "<td class=\"num price-ex\">" + priceStr + "</td>" +
+              "<td class=\"num price-vat-cell\">" +
+                "<div class=\"price-vat\">" +
+                  "<span class=\"price-vat-main\">" + priceVatStr + " <span class=\"currency\">ر.س</span></span>" +
+                  "<span class=\"price-vat-sub\">الضريبة: " + vatAmtStr + "</span>" +
+                "</div>" +
+              "</td>" +
+            "</tr>"
+          );
+
+          const mBarcodes = orderedBarcodes.map(function (b) {
+            return "<span class=\"mono-code copyable\" data-copy=\"" + escapeHtml(b.code) + "\">" + highlightCodeText(b.code, tokens) + "</span>";
+          }).join("");
+
+          mobileCardsHtml.push(
+            "<article class=\"m-card\">" +
+              "<div class=\"m-card-head\">" +
+                "<div class=\"m-card-title\">" + nameHtml + unitBadge + "</div>" +
+                "<span class=\"m-card-num\">#" + rowNum + "</span>" +
+              "</div>" +
+              "<div class=\"m-card-codes\">" +
+                "<div class=\"m-code-row\"><span class=\"m-code-lbl\">الصنف:</span><span class=\"mono-code copyable\" data-copy=\"" + escapeHtml(rec.code) + "\">" + codeHtml + "</span></div>" +
+                (mBarcodes ? "<div class=\"m-code-row\"><span class=\"m-code-lbl\">الباركود:</span>" + mBarcodes + "</div>" : "") +
+              "</div>" +
+              "<div class=\"m-prices\">" +
+                "<div class=\"m-price-box\">" +
+                  "<span class=\"m-card-label\">متوسط التكلفة</span>" +
+                  "<div class=\"m-price-val\">" + costStr + "</div>" +
+                "</div>" +
+                "<div class=\"m-price-box\">" +
+                  "<span class=\"m-card-label\">نسبة الربحية</span>" +
+                  "<div><span class=\"profit-badge " + pInfo.badgeClass + "\">" + pInfo.badgeText + "</span></div>" +
+                  (pInfo.subText ? "<div class=\"m-price-sub\">" + pInfo.subText + "</div>" : "") +
+                "</div>" +
+                "<div class=\"m-price-box\">" +
+                  "<span class=\"m-card-label\">قبل الضريبة</span>" +
+                  "<div class=\"m-price-val\">" + priceStr + "</div>" +
+                "</div>" +
+                "<div class=\"m-price-box vat\">" +
+                  "<span class=\"m-card-label\">شامل <bdi dir=\"ltr\">15%</bdi></span>" +
+                  "<div class=\"m-price-val\">" + priceVatStr + " <span class=\"currency\">ر.س</span></div>" +
+                  "<div class=\"m-price-sub\">الضريبة: " + vatAmtStr + "</div>" +
+                "</div>" +
+              "</div>" +
+            "</article>"
+          );
+        }
+
+        els.tableBody.innerHTML = tableRowsHtml.join("");
+        els.mobileCards.innerHTML = mobileCardsHtml.join("");
+
+        els.pageInfo.textContent = "عرض " + fmtInt(startIdx + 1) + " - " + fmtInt(endIdx) + " من أصل " + fmtInt(totalFiltered) + " (صفحة " + fmtInt(state.page) + " من " + fmtInt(totalPages) + ")";
+        els.firstPageBtn.disabled = state.page <= 1;
+        els.prevPageBtn.disabled = state.page <= 1;
+        els.nextPageBtn.disabled = state.page >= totalPages;
+        els.lastPageBtn.disabled = state.page >= totalPages;
+      }
+
+      function exportFilteredCsv() {
+        if (state.filteredIndices.length === 0) return;
+        const headers = [
+          "رمز الصنف",
+          "الباركود",
+          "اسم الصنف",
+          "الوحدة",
+          "متوسط التكلفة",
+          "مبلغ الربح",
+          "نسبة الربحية %",
+          "سعر التجزئة (بدون ضريبة)",
+          "السعر شامل الضريبة 15%"
+        ];
+        const lines = [headers.join(",")];
+        for (let i = 0; i < state.filteredIndices.length; i++) {
+          const rec = state.records[state.filteredIndices[i]];
+          const bcJoined = rec.barcodes.map(function (b) { return b.code; }).join(" | ");
+          const cols = [
+            rec.code,
+            bcJoined,
+            rec.name,
+            rec.unit,
+            rec.cost.toFixed(2),
+            rec.profitAmount !== null ? rec.profitAmount.toFixed(2) : "",
+            rec.profitPct !== null ? rec.profitPct.toFixed(2) : "",
+            rec.price.toFixed(2),
+            rec.priceVat.toFixed(2)
+          ].map(function (v) {
+            return "\"" + String(v).replace(/"/g, "\"\"") + "\"";
+          });
+          lines.push(cols.join(","));
+        }
+        const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "قائمة-الاسعار-المفلترة.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("تم تصدير " + fmtInt(state.filteredIndices.length) + " صنف");
+      }
+
+      // ---------------------------------------------------------
+      // Built-in Pure-JS 1D Barcode Decoder (EAN-13/UPC-A, EAN-8, Code 128, Code 39)
+      // Works 100% offline as fallback when native BarcodeDetector is unavailable (e.g. Safari/iOS)
+      // ---------------------------------------------------------
+      const EAN_L_W = [[3,2,1,1],[2,2,2,1],[2,1,2,2],[1,4,1,1],[1,1,3,2],[1,2,3,1],[1,1,1,4],[1,3,1,2],[1,2,1,3],[3,1,1,2]];
+      const EAN_G_W = [[1,1,2,3],[1,2,2,2],[2,2,1,2],[1,1,4,1],[2,3,1,1],[1,3,2,1],[4,1,1,1],[2,1,3,1],[3,1,2,1],[2,1,1,3]];
+      const EAN_PARITY_STR = ["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+
+      const C128_PATTERNS = [
+        "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+        "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+        "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+        "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+        "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+        "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+        "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+        "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+        "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+        "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+        "114131","311141","411131","211412","211214","211232"
+      ];
+      const C128_WIDTHS = C128_PATTERNS.map(function (s) { return s.split("").map(Number); });
+      const C128_STOP_W = [2, 3, 3, 1, 1, 1, 2];
+
+      const C39_TABLE = {
+        "111221211": "0", "211211112": "1", "112211112": "2", "212211111": "3",
+        "111221112": "4", "211221111": "5", "112221111": "6", "111211212": "7",
+        "211211211": "8", "112211211": "9", "211112112": "A", "112112112": "B",
+        "212112111": "C", "111122112": "D", "211122111": "E", "112122111": "F",
+        "111112212": "G", "211112211": "H", "112112211": "I", "111122211": "J",
+        "211111122": "K", "112111122": "L", "212111121": "M", "111121122": "N",
+        "211121121": "O", "112121121": "P", "111111222": "Q", "211111221": "R",
+        "112111221": "S", "111121221": "T", "221111112": "U", "122111112": "V",
+        "222111111": "W", "121121112": "X", "221121111": "Y", "122121111": "Z",
+        "121111212": "-", "221111211": ".", "122111211": " ", "121212111": "$",
+        "121211121": "/", "121112121": "+", "111212121": "%", "121121211": "*"
+      };
+
+      function extractRunsAdaptive(line) {
+        const n = line.length;
+        if (n < 40) return [];
+        const prefix = new Float64Array(n + 1);
+        for (let i = 0; i < n; i++) prefix[i + 1] = prefix[i] + line[i];
+        const halfWin = 18;
+        const bin = new Uint8Array(n);
+        for (let i = 0; i < n; i++) {
+          const l = Math.max(0, i - halfWin);
+          const r = Math.min(n - 1, i + halfWin);
+          const avg = (prefix[r + 1] - prefix[l]) / (r - l + 1);
+          bin[i] = line[i] < avg - 3 ? 1 : 0;
+        }
+        return compressBinaryRuns(bin);
+      }
+
+      function extractRunsGlobal(line) {
+        const n = line.length;
+        let min = 255;
+        let max = 0;
+        for (let i = 0; i < n; i++) {
+          if (line[i] < min) min = line[i];
+          if (line[i] > max) max = line[i];
+        }
+        if (max - min < 25) return [];
+        const thr = (min + max) * 0.5;
+        const bin = new Uint8Array(n);
+        for (let i = 0; i < n; i++) bin[i] = line[i] < thr ? 1 : 0;
+        return compressBinaryRuns(bin);
+      }
+
+      function compressBinaryRuns(bin) {
+        const runs = [];
+        let curVal = bin[0];
+        let curLen = 1;
+        for (let i = 1; i < bin.length; i++) {
+          if (bin[i] === curVal) {
+            curLen++;
+          } else {
+            runs.push({ dark: curVal === 1, len: curLen });
+            curVal = bin[i];
+            curLen = 1;
+          }
+        }
+        runs.push({ dark: curVal === 1, len: curLen });
+        return runs;
+      }
+
+      function matchEanDigit(runs, offset, allowG) {
+        const w0 = runs[offset].len, w1 = runs[offset + 1].len, w2 = runs[offset + 2].len, w3 = runs[offset + 3].len;
+        const total = w0 + w1 + w2 + w3;
+        if (total <= 0) return null;
+        const n0 = (w0 * 7) / total, n1 = (w1 * 7) / total, n2 = (w2 * 7) / total, n3 = (w3 * 7) / total;
+        let bestDigit = -1, bestType = "L", bestErr = 1.6;
+        for (let d = 0; d < 10; d++) {
+          const pL = EAN_L_W[d];
+          const errL = Math.abs(n0 - pL[0]) + Math.abs(n1 - pL[1]) + Math.abs(n2 - pL[2]) + Math.abs(n3 - pL[3]);
+          if (errL < bestErr) { bestErr = errL; bestDigit = d; bestType = "L"; }
+          if (allowG) {
+            const pG = EAN_G_W[d];
+            const errG = Math.abs(n0 - pG[0]) + Math.abs(n1 - pG[1]) + Math.abs(n2 - pG[2]) + Math.abs(n3 - pG[3]);
+            if (errG < bestErr) { bestErr = errG; bestDigit = d; bestType = "G"; }
+          }
+        }
+        return bestDigit === -1 ? null : { digit: bestDigit, type: bestType };
+      }
+
+      function isGuard3(runs, i) {
+        if (i + 2 >= runs.length) return false;
+        if (!runs[i].dark || runs[i + 1].dark || !runs[i + 2].dark) return false;
+        const a = runs[i].len, b = runs[i + 1].len, c = runs[i + 2].len;
+        const avg = (a + b + c) / 3;
+        if (avg < 0.8) return false;
+        return Math.max(a, b, c) <= avg * 1.9 && Math.min(a, b, c) >= avg * 0.4;
+      }
+
+      function isCenterGuard5(runs, i) {
+        if (i + 4 >= runs.length) return false;
+        if (runs[i].dark || !runs[i + 1].dark || runs[i + 2].dark || !runs[i + 3].dark || runs[i + 4].dark) return false;
+        const lens = [runs[i].len, runs[i + 1].len, runs[i + 2].len, runs[i + 3].len, runs[i + 4].len];
+        const avg = (lens[0] + lens[1] + lens[2] + lens[3] + lens[4]) / 5;
+        return Math.max.apply(null, lens) <= avg * 2.0 && Math.min.apply(null, lens) >= avg * 0.35;
+      }
+
+      function verifyEanChecksum(digits) {
+        let sum = 0;
+        const n = digits.length;
+        for (let i = 0; i < n - 1; i++) {
+          const w = (n === 13) ? (i % 2 === 0 ? 1 : 3) : (i % 2 === 0 ? 3 : 1);
+          sum += Number(digits[i]) * w;
+        }
+        const check = (10 - (sum % 10)) % 10;
+        return check === Number(digits[n - 1]);
+      }
+
+      function tryDecodeEAN(runs) {
+        for (let i = 0; i <= runs.length - 43; i++) {
+          if (!isGuard3(runs, i)) continue;
+          if (i + 58 < runs.length && isCenterGuard5(runs, i + 27) && isGuard3(runs, i + 56)) {
+            let leftStr = "", par = "", ok = true;
+            for (let k = 0; k < 6; k++) {
+              const m = matchEanDigit(runs, i + 3 + k * 4, true);
+              if (!m) { ok = false; break; }
+              leftStr += m.digit;
+              par += m.type;
+            }
+            if (ok) {
+              const firstDigit = EAN_PARITY_STR.indexOf(par);
+              if (firstDigit !== -1) {
+                let rightStr = "";
+                for (let k = 0; k < 6; k++) {
+                  const m = matchEanDigit(runs, i + 32 + k * 4, false);
+                  if (!m) { ok = false; break; }
+                  rightStr += m.digit;
+                }
+                if (ok) {
+                  const full = String(firstDigit) + leftStr + rightStr;
+                  if (verifyEanChecksum(full)) return { format: "ean_13", rawValue: full };
+                }
+              }
+            }
+          }
+          if (i + 42 < runs.length && isCenterGuard5(runs, i + 19) && isGuard3(runs, i + 40)) {
+            let code = "", ok = true;
+            for (let k = 0; k < 4; k++) {
+              const m = matchEanDigit(runs, i + 3 + k * 4, false);
+              if (!m) { ok = false; break; }
+              code += m.digit;
+            }
+            if (ok) {
+              for (let k = 0; k < 4; k++) {
+                const m = matchEanDigit(runs, i + 24 + k * 4, false);
+                if (!m) { ok = false; break; }
+                code += m.digit;
+              }
+            }
+            if (ok && verifyEanChecksum(code)) return { format: "ean_8", rawValue: code };
+          }
+        }
+        return null;
+      }
+
+      function matchC128Symbol(runs, idx) {
+        if (idx + 5 >= runs.length) return -1;
+        let total = 0;
+        for (let k = 0; k < 6; k++) total += runs[idx + k].len;
+        if (total <= 0) return -1;
+        const w = [];
+        for (let k = 0; k < 6; k++) w.push((runs[idx + k].len * 11) / total);
+        let bestIdx = -1, bestErr = 2.4;
+        for (let s = 0; s < 106; s++) {
+          const p = C128_WIDTHS[s];
+          const err = Math.abs(w[0] - p[0]) + Math.abs(w[1] - p[1]) + Math.abs(w[2] - p[2]) +
+                      Math.abs(w[3] - p[3]) + Math.abs(w[4] - p[4]) + Math.abs(w[5] - p[5]);
+          if (err < bestErr) { bestErr = err; bestIdx = s; }
+        }
+        return bestIdx;
+      }
+
+      function isC128Stop(runs, idx) {
+        if (idx + 6 >= runs.length) return false;
+        let total = 0;
+        for (let k = 0; k < 7; k++) total += runs[idx + k].len;
+        if (total <= 0) return false;
+        const mod = total / 13;
+        if (idx + 7 < runs.length && (runs[idx + 7].dark || runs[idx + 7].len < mod * 2.2)) return false;
+        let err = 0;
+        for (let k = 0; k < 7; k++) err += Math.abs((runs[idx + k].len * 13) / total - C128_STOP_W[k]);
+        return err < 1.65 && (runs[idx + 1].len / mod) > 2.1 && (runs[idx + 2].len / mod) > 2.1;
+      }
+
+      function tryDecodeCode128(runs) {
+        for (let i = 0; i <= runs.length - 19; i++) {
+          if (!runs[i].dark) continue;
+          const startCode = matchC128Symbol(runs, i);
+          if (startCode !== 103 && startCode !== 104 && startCode !== 105) continue;
+          let startTotal = 0;
+          for (let k = 0; k < 6; k++) startTotal += runs[i + k].len;
+          const mod = startTotal / 11;
+          if (i > 0 && (runs[i - 1].dark || runs[i - 1].len < mod * 2.2)) continue;
+
+          const syms = [startCode];
+          let pos = i + 6;
+          let foundStop = false;
+          while (pos + 6 < runs.length) {
+            if (isC128Stop(runs, pos)) {
+              foundStop = true;
+              break;
+            }
+            const sym = matchC128Symbol(runs, pos);
+            if (sym === -1 || sym >= 103) break;
+            syms.push(sym);
+            pos += 6;
+            if (syms.length > 64) break;
+          }
+
+          if (!foundStop || syms.length < 3) continue;
+          const checkSym = syms[syms.length - 1];
+          const dataSyms = syms.slice(0, -1);
+          let sum = dataSyms[0];
+          for (let k = 1; k < dataSyms.length; k++) sum += dataSyms[k] * k;
+          if ((sum % 103) !== checkSym) continue;
+
+          let set = startCode === 103 ? "A" : (startCode === 104 ? "B" : "C");
+          let out = "";
+          for (let k = 1; k < dataSyms.length; k++) {
+            const v = dataSyms[k];
+            if (set === "C") {
+              if (v === 100) set = "B";
+              else if (v === 101) set = "A";
+              else if (v < 100) out += String(v).padStart(2, "0");
+            } else if (set === "B") {
+              if (v === 99) set = "C";
+              else if (v === 101) set = "A";
+              else if (v < 96) out += String.fromCharCode(v + 32);
+            } else {
+              if (v === 99) set = "C";
+              else if (v === 100) set = "B";
+              else if (v < 64) out += String.fromCharCode(v + 32);
+            }
+          }
+          if (out.length > 0) return { format: "code_128", rawValue: out };
+        }
+        return null;
+      }
+
+      function matchC39Char(runs, idx) {
+        if (idx + 8 >= runs.length) return null;
+        const lens = [];
+        for (let k = 0; k < 9; k++) lens.push(runs[idx + k].len);
+        const sorted = lens.slice().sort(function (a, b) { return a - b; });
+        const thresh = (sorted[5] + sorted[6]) / 2;
+        if (sorted[6] < sorted[5] * 1.45) return null;
+        let pattern = "";
+        for (let k = 0; k < 9; k++) pattern += lens[k] > thresh ? "2" : "1";
+        return C39_TABLE[pattern] || null;
+      }
+
+      function tryDecodeCode39(runs) {
+        for (let i = 0; i <= runs.length - 29; i++) {
+          if (!runs[i].dark) continue;
+          if (matchC39Char(runs, i) !== "*") continue;
+          let pos = i + 10;
+          let out = "";
+          let closed = false;
+          while (pos + 8 < runs.length) {
+            const ch = matchC39Char(runs, pos);
+            if (!ch) break;
+            if (ch === "*") { closed = true; break; }
+            out += ch;
+            pos += 10;
+          }
+          if (closed && out.length >= 2) return { format: "code_39", rawValue: out };
+        }
+        return null;
+      }
+
+      function decodeRuns(runs) {
+        if (runs.length < 25) return null;
+        return tryDecodeEAN(runs) || tryDecodeEAN(runs.slice().reverse()) ||
+               tryDecodeCode128(runs) || tryDecodeCode128(runs.slice().reverse()) ||
+               tryDecodeCode39(runs) || tryDecodeCode39(runs.slice().reverse());
+      }
+
+      function decodeScanline(line) {
+        return decodeRuns(extractRunsAdaptive(line)) || decodeRuns(extractRunsGlobal(line));
+      }
+
+      function decodeBarcodeFromImageData(imgData) {
+        const w = imgData.width;
+        const h = imgData.height;
+        const d = imgData.data;
+        const lum = new Float32Array(w * h);
+        for (let i = 0, p = 0; i < lum.length; i++, p += 4) {
+          lum[i] = d[p] * 0.299 + d[p + 1] * 0.587 + d[p + 2] * 0.114;
+        }
+
+        const c39Candidates = [];
+        const yOffsets = [0.5, 0.45, 0.55, 0.4, 0.6, 0.34, 0.66, 0.28, 0.72, 0.22, 0.78];
+        for (let k = 0; k < yOffsets.length; k++) {
+          const y = Math.floor(h * yOffsets[k]);
+          const res = decodeScanline(lum.subarray(y * w, (y + 1) * w));
+          if (res) {
+            if (res.format !== "code_39") return res.rawValue;
+            c39Candidates.push(res.rawValue);
+          }
+        }
+
+        const xOffsets = [0.5, 0.42, 0.58, 0.34, 0.66];
+        const colBuf = new Float32Array(h);
+        for (let k = 0; k < xOffsets.length; k++) {
+          const x = Math.floor(w * xOffsets[k]);
+          for (let y = 0; y < h; y++) colBuf[y] = lum[y * w + x];
+          const res = decodeScanline(colBuf);
+          if (res) {
+            if (res.format !== "code_39") return res.rawValue;
+            c39Candidates.push(res.rawValue);
+          }
+        }
+
+        if (c39Candidates.length >= 2) {
+          const counts = new Map();
+          for (let i = 0; i < c39Candidates.length; i++) {
+            const c = c39Candidates[i];
+            const nxt = (counts.get(c) || 0) + 1;
+            counts.set(c, nxt);
+            if (nxt >= 2) return c;
+          }
+        }
+        return null;
+      }
+
+      // ---------------------------------------------------------
+      // Camera & Image Barcode Scanner Controller
+      // ---------------------------------------------------------
+      const scanner = {
+        stream: null,
+        rafId: null,
+        detector: null,
+        canvas: document.createElement("canvas"),
+        ctx: null,
+        torchOn: false,
+        lastDetectMs: 0,
+        active: false
+      };
+      scanner.ctx = scanner.canvas.getContext("2d", { willReadFrequently: true });
+
+      function playScanBeep() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 1280;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          setTimeout(function () {
+            osc.stop();
+            ctx.close();
+          }, 90);
+        } catch (_) {}
+        try {
+          if (navigator.vibrate) navigator.vibrate(70);
+        } catch (_) {}
+      }
+
+      function setScannerStatus(msg, isError) {
+        els.scannerStatus.textContent = msg;
+        if (isError) els.scannerStatus.classList.add("error");
+        else els.scannerStatus.classList.remove("error");
+      }
+
+      function stopCameraStream() {
+        scanner.active = false;
+        if (scanner.rafId) {
+          cancelAnimationFrame(scanner.rafId);
+          scanner.rafId = null;
+        }
+        if (scanner.stream) {
+          scanner.stream.getTracks().forEach(function (t) { t.stop(); });
+          scanner.stream = null;
+        }
+        els.scannerVideo.srcObject = null;
+        scanner.torchOn = false;
+        els.torchBtn.hidden = true;
+        els.torchBtn.textContent = "تشغيل الفلاش";
+      }
+
+      function closeScannerModal() {
+        stopCameraStream();
+        els.scannerModal.classList.remove("visible");
+      }
+
+      function onBarcodeDetected(code) {
+        const clean = String(code || "").trim();
+        if (!clean) return;
+        playScanBeep();
+        closeScannerModal();
+        state.query = clean;
+        els.searchInput.value = clean;
+        els.clearSearchBtn.classList.add("visible");
+        runSearch();
+        showToast("تمت قراءة الباركود: " + clean);
+      }
+
+      async function getBarcodeDetector() {
+        if (!("BarcodeDetector" in window)) return null;
+        if (scanner.detector) return scanner.detector;
+        try {
+            const supported = window.BarcodeDetector.getSupportedFormats
+              ? await window.BarcodeDetector.getSupportedFormats()
+              : [];
+            const wanted = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "code_93", "itf", "codabar", "qr_code"];
+            const formats = supported.length > 0
+              ? wanted.filter(function (f) { return supported.indexOf(f) !== -1; })
+              : wanted;
+            scanner.detector = new window.BarcodeDetector({ formats: formats.length > 0 ? formats : wanted });
+            return scanner.detector;
+        } catch (_) {}
+        return null;
+      }
+
+      async function scanVideoFrameLoop(ts) {
+        if (!scanner.active) return;
+        if (ts - scanner.lastDetectMs >= 110 && els.scannerVideo.readyState >= 2) {
+          scanner.lastDetectMs = ts;
+          try {
+            const det = await getBarcodeDetector();
+            if (det) {
+              const found = await det.detect(els.scannerVideo);
+              if (found && found.length > 0 && found[0].rawValue) {
+                onBarcodeDetected(found[0].rawValue);
+                return;
+              }
+            } else {
+              const vw = els.scannerVideo.videoWidth;
+              const vh = els.scannerVideo.videoHeight;
+              if (vw > 0 && vh > 0) {
+                const targetW = Math.min(vw, 960);
+                const scale = targetW / vw;
+                const targetH = Math.round(vh * scale);
+                scanner.canvas.width = targetW;
+                scanner.canvas.height = targetH;
+                scanner.ctx.drawImage(els.scannerVideo, 0, 0, targetW, targetH);
+                const cropY = Math.floor(targetH * 0.16);
+                const cropH = Math.max(40, Math.floor(targetH * 0.68));
+                const imgData = scanner.ctx.getImageData(0, cropY, targetW, cropH);
+                const code = decodeBarcodeFromImageData(imgData);
+                if (code) {
+                  onBarcodeDetected(code);
+                  return;
+                }
+              }
+            }
+          } catch (_) {}
+        }
+        if (scanner.active) {
+          scanner.rafId = requestAnimationFrame(scanVideoFrameLoop);
+        }
+      }
+
+      async function populateCameras() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const cams = devices.filter(function (d) { return d.kind === "videoinput"; });
+          if (cams.length > 1) {
+            els.cameraSelect.innerHTML = cams.map(function (c, idx) {
+              return "<option value=\"" + escapeHtml(c.deviceId) + "\">" + escapeHtml(c.label || ("كاميرا " + (idx + 1))) + "</option>";
+            }).join("");
+            els.cameraSelect.hidden = false;
+          } else {
+            els.cameraSelect.hidden = true;
+          }
+        } catch (_) {}
+      }
+
+      async function startCamera(deviceId) {
+        stopCameraStream();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setScannerStatus("البث المباشر للكاميرا غير متاح في هذا الوضع (تتطلب كاميرا الويب فتح الصفحة عبر HTTPS أو localhost). يمكنك استخدام زر التقاط صورة للباركود أدناه مباشرة.", true);
+          return;
+        }
+        setScannerStatus("جاري فتح الكاميرا...", false);
+        try {
+          const videoConstraints = deviceId
+            ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+            : { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } };
+          const stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+          if (!els.scannerModal.classList.contains("visible")) {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            return;
+          }
+          scanner.stream = stream;
+          els.scannerVideo.srcObject = stream;
+          await els.scannerVideo.play();
+
+          const track = stream.getVideoTracks()[0];
+          if (track) {
+            const caps = track.getCapabilities ? track.getCapabilities() : {};
+            els.torchBtn.hidden = !caps.torch;
+          }
+          await populateCameras();
+          if (deviceId && !els.cameraSelect.hidden) {
+            els.cameraSelect.value = deviceId;
+          }
+
+          scanner.active = true;
+          setScannerStatus("وجه الكاميرا نحو الباركود بشكل أفقي واضح...", false);
+          scanner.rafId = requestAnimationFrame(scanVideoFrameLoop);
+        } catch (err) {
+          const msg = err && err.name === "NotAllowedError"
+            ? "تم رفض إذن الكاميرا. اسمح بالوصول للكاميرا من إعدادات المتصفح أو استخدم زر التقاط صورة للباركود."
+            : "تعذر تشغيل البث المباشر للكاميرا. يمكنك استخدام زر التقاط صورة للباركود أدناه.";
+          setScannerStatus(msg, true);
+        }
+      }
+
+      function openScannerModal() {
+        els.scannerModal.classList.add("visible");
+        startCamera();
+      }
+
+      async function toggleTorch() {
+        if (!scanner.stream) return;
+        const track = scanner.stream.getVideoTracks()[0];
+        if (!track || !track.applyConstraints) return;
+        scanner.torchOn = !scanner.torchOn;
+        try {
+          await track.applyConstraints({ advanced: [{ torch: scanner.torchOn }] });
+          els.torchBtn.textContent = scanner.torchOn ? "إطفاء الفلاش" : "تشغيل الفلاش";
+        } catch (_) {
+          scanner.torchOn = false;
+        }
+      }
+
+      async function decodeCapturedPhoto(file) {
+        if (!file) return;
+        setScannerStatus("جاري تحليل الباركود من الصورة...", false);
+        try {
+          const imgUrl = URL.createObjectURL(file);
+          const img = new Image();
+          await new Promise(function (resolve, reject) {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = imgUrl;
+          });
+          URL.revokeObjectURL(imgUrl);
+
+          const maxDim = 1280;
+          const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(1, Math.round(img.naturalWidth * scale));
+          const h = Math.max(1, Math.round(img.naturalHeight * scale));
+          scanner.canvas.width = w;
+          scanner.canvas.height = h;
+          scanner.ctx.drawImage(img, 0, 0, w, h);
+
+          const det = await getBarcodeDetector();
+          if (det) {
+            const found = await det.detect(scanner.canvas);
+            if (found && found.length > 0 && found[0].rawValue) {
+              onBarcodeDetected(found[0].rawValue);
+              return;
+            }
+          }
+
+          const imgData = scanner.ctx.getImageData(0, 0, w, h);
+          const code = decodeBarcodeFromImageData(imgData);
+          if (code) {
+            onBarcodeDetected(code);
+          } else {
+            setScannerStatus("لم يتم التعرف على باركود واضح في الصورة. حاول التقاط صورة أوضح وأقرب للباركود.", true);
+          }
+        } catch (_) {
+          setScannerStatus("تعذر قراءة الصورة المختارة.", true);
+        }
+      }
+
+      // ---------------------------------------------------------
+      // Events
+      // ---------------------------------------------------------
+      function triggerPicker() {
+        els.fileInput.value = "";
+        els.fileInput.click();
+      }
+
+      els.themeToggleBtn.addEventListener("click", toggleTheme);
+      els.uploadBtn.addEventListener("click", triggerPicker);
+      els.dropzone.addEventListener("click", triggerPicker);
+      els.dropzone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          triggerPicker();
+        }
+      });
+
+      els.fileInput.addEventListener("change", function (e) {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      els.cameraScanBtn.addEventListener("click", openScannerModal);
+      els.closeScannerBtn.addEventListener("click", closeScannerModal);
+      els.scannerModal.addEventListener("click", function (e) {
+        if (e.target === els.scannerModal) closeScannerModal();
+      });
+      els.torchBtn.addEventListener("click", toggleTorch);
+      els.cameraSelect.addEventListener("change", function () {
+        if (els.cameraSelect.value) startCamera(els.cameraSelect.value);
+      });
+      els.capturePhotoBtn.addEventListener("click", function () {
+        els.photoCaptureInput.value = "";
+        els.photoCaptureInput.click();
+      });
+      els.photoCaptureInput.addEventListener("change", function (e) {
+        if (e.target.files && e.target.files[0]) {
+          decodeCapturedPhoto(e.target.files[0]);
+        }
+      });
+
+      let dragDepth = 0;
+      window.addEventListener("dragenter", function (e) {
+        if (!e.dataTransfer || !e.dataTransfer.types || Array.from(e.dataTransfer.types).indexOf("Files") === -1) return;
+        e.preventDefault();
+        dragDepth++;
+        els.dragOverlay.classList.add("visible");
+        els.dropzone.classList.add("drag-over");
+      });
+
+      window.addEventListener("dragover", function (e) {
+        if (!e.dataTransfer || !e.dataTransfer.types || Array.from(e.dataTransfer.types).indexOf("Files") === -1) return;
+        e.preventDefault();
+      });
+
+      window.addEventListener("dragleave", function () {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) {
+          els.dragOverlay.classList.remove("visible");
+          els.dropzone.classList.remove("drag-over");
+        }
+      });
+
+      window.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dragDepth = 0;
+        els.dragOverlay.classList.remove("visible");
+        els.dropzone.classList.remove("drag-over");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      let searchTimer = null;
+      els.searchInput.addEventListener("input", function () {
+        state.query = els.searchInput.value;
+        els.clearSearchBtn.classList.toggle("visible", state.query.length > 0);
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(runSearch, 45);
+      });
+
+      els.clearSearchBtn.addEventListener("click", function () {
+        state.query = "";
+        els.searchInput.value = "";
+        els.clearSearchBtn.classList.remove("visible");
+        runSearch();
+        els.searchInput.focus();
+      });
+
+      document.querySelectorAll(".scope-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".scope-tab").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.scope = btn.getAttribute("data-scope");
+          runSearch();
+          els.searchInput.focus();
+        });
+      });
+
+      document.querySelectorAll("thead th.sortable").forEach(function (th) {
+        th.addEventListener("click", function () {
+          const field = th.getAttribute("data-sort");
+          if (state.sortBy === field) {
+            if (state.sortDir === "asc") {
+              state.sortDir = "desc";
+            } else {
+              state.sortBy = "relevance";
+              state.sortDir = "asc";
+            }
+          } else {
+            state.sortBy = field;
+            state.sortDir = "asc";
+          }
+          runSearch();
+        });
+      });
+
+      els.pageSizeSelect.addEventListener("change", function () {
+        state.pageSize = parseInt(els.pageSizeSelect.value, 10) || 100;
+        state.page = 1;
+        renderResults();
+      });
+
+      els.firstPageBtn.addEventListener("click", function () { state.page = 1; renderResults(); });
+      els.prevPageBtn.addEventListener("click", function () { if (state.page > 1) { state.page--; renderResults(); } });
+      els.nextPageBtn.addEventListener("click", function () { state.page++; renderResults(); });
+      els.lastPageBtn.addEventListener("click", function () {
+        state.page = Math.max(1, Math.ceil(state.filteredIndices.length / state.pageSize));
+        renderResults();
+      });
+
+      document.addEventListener("click", function (e) {
+        const target = e.target.closest(".copyable");
+        if (!target) return;
+        const text = target.getAttribute("data-copy");
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast("تم النسخ: " + text);
+          }).catch(function () {});
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); showToast("تم النسخ: " + text); } catch (_) {}
+          document.body.removeChild(ta);
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && els.scannerModal.classList.contains("visible")) {
+          closeScannerModal();
+          return;
+        }
+        if (e.key === "/" && document.activeElement !== els.searchInput && els.workspace.classList.contains("visible")) {
+          e.preventDefault();
+          els.searchInput.focus();
+          els.searchInput.select();
+        } else if (e.key === "Escape" && els.workspace.classList.contains("visible")) {
+          if (state.query) {
+            state.query = "";
+            els.searchInput.value = "";
+            els.clearSearchBtn.classList.remove("visible");
+            runSearch();
+          }
+          els.searchInput.focus();
+        }
+      });
+
+      els.exportBtn.addEventListener("click", exportFilteredCsv);
+      els.clearCacheBtn.addEventListener("click", clearCatalogCache);
+
+      initTheme();
+
+      (async function init() {
+        const cached = await loadCatalogFromCache();
+        if (cached && cached.meta && Array.isArray(cached.records) && cached.records.length > 0) {
+          applyLoadedCatalog(cached.meta, cached.records, true);
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>
